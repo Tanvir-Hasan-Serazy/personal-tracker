@@ -1,0 +1,60 @@
+# Tasks
+
+## 1. Foundation and Prisma 7 / Neon
+
+- [x] 1.1 Use `@neon/auth` with `@prisma/client@7`, `@prisma/adapter-neon@7`, `zod`, and `server-only`; remove unused self-hosted `better-auth` and `@better-auth/prisma-adapter` dependencies, retain `prisma@7`, `dotenv`, and `vitest` as development dependencies, and verify the dependency tree and matching Prisma majors.
+- [x] 1.2 Add Prisma 7 configuration, `prisma/schema.prisma` with an explicit generated client output path, and `.env` values for `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, and `APP_TIMEZONE`; verify Prisma CLI reads the direct URL and the runtime client requires the pooled URL.
+- [x] 1.3 Add scripts for Prisma client generation, local migration, production migration deploy, tests, and type checking; verify `npm run typecheck` and `npx prisma validate` succeed.
+- [x] 1.4 Implement a lazy singleton Prisma Client configured with `PrismaNeon` from `@prisma/adapter-neon@7`; verify one client is reused across development module reloads and a query succeeds using a Neon pooled connection.
+- [x] 1.5 Confirm Neon Managed Better Auth is enabled on the intended branch and keep its `neon_auth` schema Neon-managed; verify the canonical Prisma schema contains only application-owned models and `npx prisma generate` succeeds without generated auth models.
+- [ ] 1.6 Add activity, daily-log, and owner-claim Prisma models; add unique/case-insensitive constraints, calorie/time bounds, and the single-running-timer database invariant; use reviewed SQL in a Prisma migration for any partial index Prisma cannot represent, and verify `npx prisma migrate dev` applies all application-owned constraints to a Neon development branch.
+
+## 2. App Shell and Neon Managed Better Auth
+
+- [ ] 2.1 Configure the Neon Managed Better Auth server SDK with `NEON_AUTH_BASE_URL` and `NEON_AUTH_COOKIE_SECRET`; verify email/password auth loads server-side without exposing secrets to client code.
+- [ ] 2.2 Add the Neon Managed Better Auth API route at `src/app/api/auth/[...path]/route.ts` using `auth.handler()` and a typed client from `@neon/auth/next`; verify sign-in and sign-out requests reach the managed handler.
+- [ ] 2.3 Implement controlled initial owner setup using Neon's signed `user.before_create` webhook and an atomic application-owned owner-claim guard; verify one initial owner can be established, concurrent setup cannot create multiple owners, later sign-ups fail closed, and recovery from a failed first attempt is documented.
+- [ ] 2.4 Build owner login and logout UI with generic credential errors; verify correct credentials create a session, incorrect credentials do not, logout clears the session, and registration is not available after setup.
+- [ ] 2.5 Add a centralized server-side session helper based on Neon Managed Better Auth's `auth.getSession()`; protect every tracker Server Component and Server Action, and verify anonymous page and mutation requests are rejected even if they bypass the UI or proxy.
+- [ ] 2.6 Replace starter metadata and global styles with the light "personal ledger" design, app header, and mobile layout; verify starter content is gone and the shell reflows at mobile and desktop widths.
+- [ ] 2.7 Build the protected dashboard shell with session/database reads inside Suspense boundaries and a loading fallback; verify anonymous requests redirect to sign-in and `npm run build` passes with Cache Components enabled.
+- [ ] 2.8 Add dashboard error handling for session or database failures; verify a forced data-layer error shows a recovery state without exposing SQL, secrets, or raw stack traces.
+
+## 3. Time Tracking
+
+- [ ] 3.1 Implement and test duration parsing/formatting, running-clock display, and target-progress helpers; verify parsing of 0, decimal hours, and `h:mm` values, zero seconds, under one hour, hundreds of hours, over-target progress, and remaining-time calculations.
+- [ ] 3.2 Implement Zod schemas for activity name, an explicit starting total, and optional target; verify blank, duplicate-trimmed, negative, non-numeric, malformed, and seconds-bearing values fail, 0 is accepted, equivalent decimal and `h:mm` inputs normalize to the same whole-second value, and zero targets fail while positive targets pass.
+- [ ] 3.3 Implement Prisma activity queries and mutations (list, create, update, delete) with case-insensitive uniqueness and absolute total corrections; verify duplicates are rejected, an explicit starting total (including 0) persists exactly, and corrected totals persist in Neon.
+- [ ] 3.4 Implement transactional start, stop, and switch operations using database time, serialized writes, conditional updates, and the single-running-timer invariant; verify stopping a timer seeded two hours in the past adds exactly two hours and concurrent starts leave no more than one timer running.
+- [ ] 3.5 Implement authenticated and validated activity/timer Server Actions with `revalidatePath("/")`; verify unauthenticated calls fail and invalid input leaves database state unchanged.
+- [ ] 3.6 Build the live timer component using persisted start time and a server-provided render timestamp, with a one-second client tick and pending states; verify reload persistence, no hydration warning, and unchanged start time after activity edits.
+- [ ] 3.7 Build activity add/edit/delete controls with an explicit prior-progress field on creation (no silent zero default), an editable current total on edit, cumulative totals, optional target progress, completion state, and empty state; verify a missing starting total is rejected, 0/9.5/9:30 inputs display as 0h/9h30m/9h30m, 400h/500h displays 80%, edits recalculate progress, deletion removes the activity, and an empty list prompts creation.
+- [ ] 3.8 Run the timer acceptance scenarios (activity creation with 0, 9.5, and 9:30 starting totals, missing starting-total rejection, start, switch, stop, reload while running, total correction, goal completion, delete running activity); verify expected cumulative seconds and at most one running timer after each scenario.
+
+## 4. Daily Log
+
+- [ ] 4.1 Implement timezone-aware date helpers for today's date, recent seven date keys, and future-date checks; verify tests cover a non-UTC midnight crossing and a month boundary.
+- [ ] 4.2 Implement and test Zod schemas for calories, body parts, and dates; verify 0, 2,150, and 100,000 are accepted, invalid calorie values and future dates are rejected, and body-part selections are deduplicated.
+- [ ] 4.3 Implement Prisma daily-log queries and date-keyed upsert; verify saving one date twice leaves one row with the latest values and a missing date loads as empty.
+- [ ] 4.4 Implement the authenticated daily-log Server Action with validation, upsert, and revalidation; verify anonymous saves are rejected and a valid save refreshes the displayed entry.
+- [ ] 4.5 Build the date-driven daily check-in (`/?date=YYYY-MM-DD`), calorie input, body-part checkbox chips, save button, and seven-day history with unlogged states; verify date selection, create/update, no-body-part save, and history rendering.
+- [ ] 4.6 Run daily-log acceptance scenarios (today save, same-date edit, past-date load, multiple body parts, duplicate prevention, future-date rejection, reverse chronological history); verify persisted rows match displayed values.
+
+## 5. Integration and Quality
+
+- [ ] 5.1 Compose the timer, activities, daily check-in, and recent history into the responsive dashboard; verify layout at 360px, 768px, and 1440px widths.
+- [ ] 5.2 Complete accessibility checks for labels, keyboard operation, focus rings, progress values, reduced motion, and contrast; verify keyboard-only usage and a Lighthouse accessibility audit.
+- [ ] 5.3 Run the security pass: verify every Server Action checks the Neon Managed Better Auth session, all inputs are validated, production cookies are secure/HTTP-only, post-setup registration is blocked, webhook signatures are verified, and database/auth secrets are absent from client bundles.
+- [ ] 5.4 Run `npm run lint`, `npm run typecheck`, `npm test`, `npx prisma validate`, `npx prisma generate`, and `npm run build`; verify all pass with no ignored or skipped failing checks.
+- [ ] 5.5 Run the complete production-mode manual acceptance pass (`npm run build` and `npm start`): owner setup, sign-in, activity creation with an explicit starting total (0 or prior progress in decimal/`h:mm` form), start/switch/stop, reload persistence, target completion, daily-log create/update, recent history, registration rejection, and logout.
+
+## 6. Documentation and Neon Deployment
+
+- [ ] 6.1 Update `README.md` with prerequisites, exact compatible Prisma 7 package majors, Neon Managed Better Auth setup, Neon pooled/direct URL purposes, required environment variables, local migration commands, testing scripts, timezone behavior, and security notes; verify a fresh shell can follow the setup.
+- [ ] 6.2 Add a Vercel + Neon Free deployment guide covering current plan quotas, pooled runtime URL, direct migration URL, Neon Auth base URL/cookie secret, trusted domains, controlled first-owner setup, and `prisma migrate deploy`; verify commands and variables match the project configuration.
+- [ ] 6.3 Smoke-test the production build against Neon using the pooled runtime URL and direct migration URL; verify sign-in, timer accumulation, daily-log persistence, logout, and migration deploy.
+
+## Workflow follow-up
+
+- Review the implementation against the three spec deltas and resolve any gaps before archiving.
+- Archive the change with `openspec archive add-personal-tracking` after the owner accepts the implemented app.
