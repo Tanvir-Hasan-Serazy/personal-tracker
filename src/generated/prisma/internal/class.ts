@@ -20,7 +20,7 @@ const config: runtime.GetPrismaClientConfig = {
   "clientVersion": "7.10.1",
   "engineVersion": "d1b3f377ca835d73fd50954a5e22128b9ebdd6b8",
   "activeProvider": "postgresql",
-  "inlineSchema": "generator client {\n  provider = \"prisma-client\"\n  output   = \"../src/generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n\n// model User { }\n",
+  "inlineSchema": "generator client {\n  provider = \"prisma-client\"\n  output   = \"../src/generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n\nmodel Activity {\n  id             String    @id @default(uuid())\n  name           String    @unique\n  totalSeconds   Int\n  targetSeconds  Int?\n  timerStartedAt DateTime?\n  createdAt      DateTime  @default(now())\n  updatedAt      DateTime  @updatedAt\n}\n",
   "runtimeDataModel": {
     "models": {},
     "enums": {},
@@ -32,10 +32,10 @@ const config: runtime.GetPrismaClientConfig = {
   }
 }
 
-config.runtimeDataModel = JSON.parse("{\"models\":{},\"enums\":{},\"types\":{}}")
+config.runtimeDataModel = JSON.parse("{\"models\":{\"Activity\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"totalSeconds\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"targetSeconds\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"timerStartedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null,\"schema\":null}},\"enums\":{},\"types\":{}}")
 config.parameterizationSchema = {
-  strings: JSON.parse("[]"),
-  graph: "AAAA"
+  strings: JSON.parse("[\"where\",\"Activity.findUnique\",\"Activity.findUniqueOrThrow\",\"orderBy\",\"cursor\",\"Activity.findFirst\",\"Activity.findFirstOrThrow\",\"Activity.findMany\",\"data\",\"Activity.createOne\",\"Activity.createMany\",\"Activity.createManyAndReturn\",\"Activity.updateOne\",\"Activity.updateMany\",\"Activity.updateManyAndReturn\",\"create\",\"update\",\"Activity.upsertOne\",\"Activity.deleteOne\",\"Activity.deleteMany\",\"having\",\"_count\",\"_avg\",\"_sum\",\"_min\",\"_max\",\"Activity.groupBy\",\"Activity.aggregate\",\"AND\",\"OR\",\"NOT\",\"id\",\"name\",\"totalSeconds\",\"targetSeconds\",\"timerStartedAt\",\"createdAt\",\"updatedAt\",\"equals\",\"in\",\"notIn\",\"lt\",\"lte\",\"gt\",\"gte\",\"not\",\"contains\",\"startsWith\",\"endsWith\",\"set\",\"increment\",\"decrement\",\"multiply\",\"divide\"]"),
+  graph: "PAsQChwAACwAMB0AAAQAEB4AACwAMB8BAAAAASABAAAAASECAC4AISICAC8AISNAADAAISRAADEAISVAADEAIQEAAAABACABAAAAAQAgChwAACwAMB0AAAQAEB4AACwAMB8BAC0AISABAC0AISECAC4AISICAC8AISNAADAAISRAADEAISVAADEAIQIiAAAyACAjAAAyACADAAAABAAgAwAABQAwBAAAAQAgAwAAAAQAIAMAAAUAMAQAAAEAIAMAAAAEACADAAAFADAEAAABACAHHwEAAAABIAEAAAABIQIAAAABIgIAAAABI0AAAAABJEAAAAABJUAAAAABAQgAAAkAIAcfAQAAAAEgAQAAAAEhAgAAAAEiAgAAAAEjQAAAAAEkQAAAAAElQAAAAAEBCAAACwAwAQgAAAsAMAcfAQA4ACEgAQA4ACEhAgA5ACEiAgA6ACEjQAA7ACEkQAA8ACElQAA8ACECAAAAAQAgCAAADgAgBx8BADgAISABADgAISECADkAISICADoAISNAADsAISRAADwAISVAADwAIQIAAAAEACAIAAAQACACAAAABAAgCAAAEAAgAwAAAAEAIA8AAAkAIBAAAA4AIAEAAAABACABAAAABAAgBxUAADMAIBYAADQAIBcAADcAIBgAADYAIBkAADUAICIAADIAICMAADIAIAocAAAaADAdAAAXABAeAAAaADAfAQAbACEgAQAbACEhAgAcACEiAgAdACEjQAAeACEkQAAfACElQAAfACEDAAAABAAgAwAAFgAwFAAAFwAgAwAAAAQAIAMAAAUAMAQAAAEAIAocAAAaADAdAAAXABAeAAAaADAfAQAbACEgAQAbACEhAgAcACEiAgAdACEjQAAeACEkQAAfACElQAAfACEOFQAAIQAgGAAAKwAgGQAAKwAgJgEAAAABJwEAAAAEKAEAAAAEKQEAAAABKgEAAAABKwEAAAABLAEAAAABLQEAKgAhLgEAAAABLwEAAAABMAEAAAABDRUAACEAIBYAACkAIBcAACEAIBgAACEAIBkAACEAICYCAAAAAScCAAAABCgCAAAABCkCAAAAASoCAAAAASsCAAAAASwCAAAAAS0CACgAIQ0VAAAkACAWAAAnACAXAAAkACAYAAAkACAZAAAkACAmAgAAAAEnAgAAAAUoAgAAAAUpAgAAAAEqAgAAAAErAgAAAAEsAgAAAAEtAgAmACELFQAAJAAgGAAAJQAgGQAAJQAgJkAAAAABJ0AAAAAFKEAAAAAFKUAAAAABKkAAAAABK0AAAAABLEAAAAABLUAAIwAhCxUAACEAIBgAACIAIBkAACIAICZAAAAAASdAAAAABChAAAAABClAAAAAASpAAAAAAStAAAAAASxAAAAAAS1AACAAIQsVAAAhACAYAAAiACAZAAAiACAmQAAAAAEnQAAAAAQoQAAAAAQpQAAAAAEqQAAAAAErQAAAAAEsQAAAAAEtQAAgACEIJgIAAAABJwIAAAAEKAIAAAAEKQIAAAABKgIAAAABKwIAAAABLAIAAAABLQIAIQAhCCZAAAAAASdAAAAABChAAAAABClAAAAAASpAAAAAAStAAAAAASxAAAAAAS1AACIAIQsVAAAkACAYAAAlACAZAAAlACAmQAAAAAEnQAAAAAUoQAAAAAUpQAAAAAEqQAAAAAErQAAAAAEsQAAAAAEtQAAjACEIJgIAAAABJwIAAAAFKAIAAAAFKQIAAAABKgIAAAABKwIAAAABLAIAAAABLQIAJAAhCCZAAAAAASdAAAAABShAAAAABSlAAAAAASpAAAAAAStAAAAAASxAAAAAAS1AACUAIQ0VAAAkACAWAAAnACAXAAAkACAYAAAkACAZAAAkACAmAgAAAAEnAgAAAAUoAgAAAAUpAgAAAAEqAgAAAAErAgAAAAEsAgAAAAEtAgAmACEIJggAAAABJwgAAAAFKAgAAAAFKQgAAAABKggAAAABKwgAAAABLAgAAAABLQgAJwAhDRUAACEAIBYAACkAIBcAACEAIBgAACEAIBkAACEAICYCAAAAAScCAAAABCgCAAAABCkCAAAAASoCAAAAASsCAAAAASwCAAAAAS0CACgAIQgmCAAAAAEnCAAAAAQoCAAAAAQpCAAAAAEqCAAAAAErCAAAAAEsCAAAAAEtCAApACEOFQAAIQAgGAAAKwAgGQAAKwAgJgEAAAABJwEAAAAEKAEAAAAEKQEAAAABKgEAAAABKwEAAAABLAEAAAABLQEAKgAhLgEAAAABLwEAAAABMAEAAAABCyYBAAAAAScBAAAABCgBAAAABCkBAAAAASoBAAAAASsBAAAAASwBAAAAAS0BACsAIS4BAAAAAS8BAAAAATABAAAAAQocAAAsADAdAAAEABAeAAAsADAfAQAtACEgAQAtACEhAgAuACEiAgAvACEjQAAwACEkQAAxACElQAAxACELJgEAAAABJwEAAAAEKAEAAAAEKQEAAAABKgEAAAABKwEAAAABLAEAAAABLQEAKwAhLgEAAAABLwEAAAABMAEAAAABCCYCAAAAAScCAAAABCgCAAAABCkCAAAAASoCAAAAASsCAAAAASwCAAAAAS0CACEAIQgmAgAAAAEnAgAAAAUoAgAAAAUpAgAAAAEqAgAAAAErAgAAAAEsAgAAAAEtAgAkACEIJkAAAAABJ0AAAAAFKEAAAAAFKUAAAAABKkAAAAABK0AAAAABLEAAAAABLUAAJQAhCCZAAAAAASdAAAAABChAAAAABClAAAAAASpAAAAAAStAAAAAASxAAAAAAS1AACIAIQAAAAAAAAExAQAAAAEFMQIAAAABMgIAAAABMwIAAAABNAIAAAABNQIAAAABBTECAAAAATICAAAAATMCAAAAATQCAAAAATUCAAAAAQExQAAAAAEBMUAAAAABAAAAAAUVAAYWAAcXAAgYAAkZAAoAAAAAAAUVAAYWAAcXAAgYAAkZAAoBAgECAwEFBgEGBwEHCAEJCgEKDAILDQMMDwENEQIOEgQREwESFAETFQIaGAUbGQs"
 }
 
 async function decodeBase64AsWasm(wasmBase64: string): Promise<WebAssembly.Module> {
@@ -70,8 +70,8 @@ export interface PrismaClientConstructor {
    * const prisma = new PrismaClient({
    *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
    * })
-   * // Fetch zero or more Users
-   * const users = await prisma.user.findMany()
+   * // Fetch zero or more Activities
+   * const activities = await prisma.activity.findMany()
    * ```
    * 
    * Read more in our [docs](https://pris.ly/d/client).
@@ -94,8 +94,8 @@ export interface PrismaClientConstructor {
  * const prisma = new PrismaClient({
  *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
  * })
- * // Fetch zero or more Users
- * const users = await prisma.user.findMany()
+ * // Fetch zero or more Activities
+ * const activities = await prisma.activity.findMany()
  * ```
  * 
  * Read more in our [docs](https://pris.ly/d/client).
@@ -188,7 +188,15 @@ export interface PrismaClient<
     extArgs: ExtArgs
   }>>
 
-    
+      /**
+   * `prisma.activity`: Exposes CRUD operations for the **Activity** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Activities
+    * const activities = await prisma.activity.findMany()
+    * ```
+    */
+  get activity(): Prisma.ActivityDelegate<ExtArgs, { omit: OmitOpts }>;
 }
 
 export function getPrismaClientClass(): PrismaClientConstructor {

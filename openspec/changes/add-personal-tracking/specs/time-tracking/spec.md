@@ -8,7 +8,21 @@ Let the owner build cumulative focused-time totals per named activity, run a per
 
 ### Requirement: Activity management
 
-The system SHALL let the owner create activities with a unique name, an explicitly entered non-negative starting total, and an optional positive hour target. The starting total SHALL accept `0`, decimal hours such as `9.5`, or hours and minutes such as `9:30` (9 hours 30 minutes), and SHALL be stored at whole-second precision. The system SHALL reject a missing starting total rather than defaulting it to zero. The optional target SHALL accept the same decimal or hours-and-minutes formats and SHALL be greater than zero. The owner SHALL be able to rename an activity, adjust its total and target, and delete it after confirmation. When editing, the current total SHALL be shown and remain correctable.
+The system SHALL let the owner create activities with a unique name and an optional positive hour target. The owner SHALL be able to rename an activity, adjust its total and target, and delete it after confirmation. When editing, the current total SHALL be shown and remain correctable.
+
+#### Scenario: Duplicate name is rejected
+
+- **WHEN** the owner tries to create an activity whose trimmed name matches an existing activity while ignoring case
+- **THEN** the system rejects the duplicate and keeps the existing activity unchanged
+
+#### Scenario: Delete an activity
+
+- **WHEN** the owner confirms deletion of an activity
+- **THEN** the activity is removed from the dashboard and its stored total is no longer shown
+
+### Requirement: Explicit starting total and target
+
+The system SHALL require an explicitly entered non-negative starting total when creating an activity. The starting total SHALL accept `0`, decimal hours such as `9.5`, or hours and minutes such as `9:30` (9 hours 30 minutes), and SHALL be stored at whole-second precision. The system SHALL reject a missing starting total rather than defaulting it to zero. The optional target SHALL accept the same decimal or hours-and-minutes formats and SHALL be greater than zero.
 
 #### Scenario: Create an activity with existing progress
 
@@ -31,20 +45,10 @@ The system SHALL let the owner create activities with a unique name, an explicit
 - **THEN** the system rejects the submission and shows a validation message
 - **AND** no activity is created
 
-#### Scenario: Duplicate name is rejected
-
-- **WHEN** the owner tries to create an activity whose trimmed name matches an existing activity while ignoring case
-- **THEN** the system rejects the duplicate and keeps the existing activity unchanged
-
 #### Scenario: Invalid starting total or target is rejected
 
 - **WHEN** the owner submits a negative starting total, a seconds-bearing value such as 9:30:15, a malformed value, or a target that is zero or negative
 - **THEN** the system rejects the submission and shows a validation message
-
-#### Scenario: Delete an activity
-
-- **WHEN** the owner confirms deletion of an activity
-- **THEN** the activity is removed from the dashboard and its stored total is no longer shown
 
 ### Requirement: Start a timer
 

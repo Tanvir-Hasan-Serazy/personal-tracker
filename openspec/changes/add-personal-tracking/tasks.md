@@ -7,7 +7,8 @@
 - [x] 1.3 Add scripts for Prisma client generation, local migration, production migration deploy, tests, and type checking; verify `npm run typecheck` and `npx prisma validate` succeed.
 - [x] 1.4 Implement a lazy singleton Prisma Client configured with `PrismaNeon` from `@prisma/adapter-neon@7`; verify one client is reused across development module reloads and a query succeeds using a Neon pooled connection.
 - [x] 1.5 Confirm Neon Managed Better Auth is enabled on the intended branch and keep its `neon_auth` schema Neon-managed; verify the canonical Prisma schema contains only application-owned models and `npx prisma generate` succeeds without generated auth models.
-- [ ] 1.6 Add activity, daily-log, and owner-claim Prisma models; add unique/case-insensitive constraints, calorie/time bounds, and the single-running-timer database invariant; use reviewed SQL in a Prisma migration for any partial index Prisma cannot represent, and verify `npx prisma migrate dev` applies all application-owned constraints to a Neon development branch.
+- [ ] 1.6 Add activity, activity-day, daily-log, and owner-claim Prisma models; add unique/case-insensitive constraints, calorie/time bounds, positive daily seconds, the `(activityId, day)` primary key with cascade delete, and the single-running-timer database invariant; use reviewed SQL for any partial index or check constraint Prisma cannot represent, and verify `npx prisma validate` and `npx prisma generate` succeed.
+- [ ] 1.7 Create and apply the initial application migration against a Neon development branch; verify all application-owned constraints exist, duplicate daily rows are rejected, zero or negative daily seconds are rejected, deleting an activity cascades its daily rows, and no more than one activity can be running.
 
 ## 2. App Shell and Neon Managed Better Auth
 
@@ -29,7 +30,10 @@
 - [ ] 3.5 Implement authenticated and validated activity/timer Server Actions with `revalidatePath("/")`; verify unauthenticated calls fail and invalid input leaves database state unchanged.
 - [ ] 3.6 Build the live timer component using persisted start time and a server-provided render timestamp, with a one-second client tick and pending states; verify reload persistence, no hydration warning, and unchanged start time after activity edits.
 - [ ] 3.7 Build activity add/edit/delete controls with an explicit prior-progress field on creation (no silent zero default), an editable current total on edit, cumulative totals, optional target progress, completion state, and empty state; verify a missing starting total is rejected, 0/9.5/9:30 inputs display as 0h/9h30m/9h30m, 400h/500h displays 80%, edits recalculate progress, deletion removes the activity, and an empty list prompts creation.
-- [ ] 3.8 Run the timer acceptance scenarios (activity creation with 0, 9.5, and 9:30 starting totals, missing starting-total rejection, start, switch, stop, reload while running, total correction, goal completion, delete running activity); verify expected cumulative seconds and at most one running timer after each scenario.
+- [ ] 3.8 Implement a pure `APP_TIMEZONE` interval splitter returning ordered `{ dateKey, seconds }` segments; verify same-day, exact-midnight, multi-day, month/year, DST spring-forward and fall-back, zero/sub-second durations, and that segment seconds sum to the elapsed whole seconds added to the activity.
+- [ ] 3.9 Extend the stop/switch transaction to upsert `ActivityDay` by `(activityId, day)` with incrementing seconds inside the same transaction; verify stop, switch, multiple sessions on one date, cross-midnight, no writes on start or a running-timer no-op, rollback leaves no partial rows, a running timer does not mark today, and delete cascade.
+- [ ] 3.10 Document daily attribution rules and the no-backfill limitation in `README.md`; verify the documented behavior matches the timer and migration tests.
+- [ ] 3.11 Run the timer and daily-attribution acceptance scenarios (activity creation with 0, 9.5, and 9:30 starting totals, missing starting-total rejection, start, switch, stop, reload while running, total correction, goal completion, delete running activity, cross-midnight split, multiple sessions aggregating on one date); verify expected cumulative seconds, correct `ActivityDay` rows, and at most one running timer after each scenario.
 
 ## 4. Daily Log
 
@@ -40,21 +44,31 @@
 - [ ] 4.5 Build the date-driven daily check-in (`/?date=YYYY-MM-DD`), calorie input, body-part checkbox chips, save button, and seven-day history with unlogged states; verify date selection, create/update, no-body-part save, and history rendering.
 - [ ] 4.6 Run daily-log acceptance scenarios (today save, same-date edit, past-date load, multiple body parts, duplicate prevention, future-date rejection, reverse chronological history); verify persisted rows match displayed values.
 
-## 5. Integration and Quality
+## 5. Activity Streaks
 
-- [ ] 5.1 Compose the timer, activities, daily check-in, and recent history into the responsive dashboard; verify layout at 360px, 768px, and 1440px widths.
-- [ ] 5.2 Complete accessibility checks for labels, keyboard operation, focus rings, progress values, reduced motion, and contrast; verify keyboard-only usage and a Lighthouse accessibility audit.
-- [ ] 5.3 Run the security pass: verify every Server Action checks the Neon Managed Better Auth session, all inputs are validated, production cookies are secure/HTTP-only, post-setup registration is blocked, webhook signatures are verified, and database/auth secrets are absent from client bundles.
-- [ ] 5.4 Run `npm run lint`, `npm run typecheck`, `npm test`, `npx prisma validate`, `npx prisma generate`, and `npm run build`; verify all pass with no ignored or skipped failing checks.
-- [ ] 5.5 Run the complete production-mode manual acceptance pass (`npm run build` and `npm start`): owner setup, sign-in, activity creation with an explicit starting total (0 or prior progress in decimal/`h:mm` form), start/switch/stop, reload persistence, target completion, daily-log create/update, recent history, registration rejection, and logout.
+- [ ] 5.1 Implement pure current and longest streak helpers from ordered date keys; verify today complete, yesterday-only grace, gap reset, no dates, tied runs, future dates ignored, and month/year boundaries.
+- [ ] 5.2 Include all `ActivityDay` rows for visible activities in the dashboard read, group them by activity, convert date values to `YYYY-MM-DD`, and compute current and longest streaks server-side; verify one grouped query with no per-activity N+1, new activities default to 0/0 with an empty day map, multiple activities stay separate, and deleting an activity removes its days.
+- [ ] 5.3 Document current and longest streak definitions and the today/yesterday grace rule in `README.md`; verify the documented examples match the helper tests.
+- [ ] 5.4 Build the client month calendar with server-provided `todayKey` and current month key, a Monday-first grid, completed/today/future/empty states, previous and next navigation capped at the current month, per-date accessible labels, and keyboard-operable controls; verify the browser date is not used for today or month selection and no hydration warnings appear.
+- [ ] 5.5 Add the current/longest streak summary and calendar toggle to each activity card; verify multiple activities keep separate streaks, a new activity shows 0/0 and an empty calendar, expansion works on mobile and desktop, and the existing timer/progress layout is unchanged.
+- [ ] 5.6 Verify calendar accessibility and responsiveness: keyboard-only navigation, visible focus, screen-reader labels for complete, empty, and future dates, status not conveyed by color alone, and layouts at 360px, 768px, and 1440px.
+- [ ] 5.7 Run the streak acceptance scenarios: first complete day (current 1), second consecutive day (current 2), gap resets, current versus longest with ties, cross-midnight split, switch, month navigation, delete activity, starting total or correction creates no days, today-not-complete grace, timezone midnight, and multiple activities; verify displayed totals, calendars, and streaks match stored `ActivityDay` rows.
 
-## 6. Documentation and Neon Deployment
+## 6. Integration and Quality
 
-- [ ] 6.1 Update `README.md` with prerequisites, exact compatible Prisma 7 package majors, Neon Managed Better Auth setup, Neon pooled/direct URL purposes, required environment variables, local migration commands, testing scripts, timezone behavior, and security notes; verify a fresh shell can follow the setup.
-- [ ] 6.2 Add a Vercel + Neon Free deployment guide covering current plan quotas, pooled runtime URL, direct migration URL, Neon Auth base URL/cookie secret, trusted domains, controlled first-owner setup, and `prisma migrate deploy`; verify commands and variables match the project configuration.
-- [ ] 6.3 Smoke-test the production build against Neon using the pooled runtime URL and direct migration URL; verify sign-in, timer accumulation, daily-log persistence, logout, and migration deploy.
+- [ ] 6.1 Compose the timer, activities, streak summaries and calendars, daily check-in, and recent history into the responsive dashboard; verify layout at 360px, 768px, and 1440px widths.
+- [ ] 6.2 Complete accessibility checks for labels, keyboard operation, focus rings, progress values, reduced motion, and contrast; verify keyboard-only usage and a Lighthouse accessibility audit.
+- [ ] 6.3 Run the security pass: verify every Server Action checks the Neon Managed Better Auth session, all inputs are validated, production cookies are secure/HTTP-only, post-setup registration is blocked, webhook signatures are verified, and database/auth secrets are absent from client bundles.
+- [ ] 6.4 Run `npm run lint`, `npm run typecheck`, `npm test`, `npx prisma validate`, `npx prisma generate`, and `npm run build`; verify all pass with no ignored or skipped failing checks.
+- [ ] 6.5 Run the complete production-mode manual acceptance pass (`npm run build` and `npm start`): owner setup, sign-in, activity creation with an explicit starting total (0 or prior progress in decimal/`h:mm` form), start/switch/stop, reload persistence, target completion, streak update on stop, calendar month navigation, daily-log create/update, recent history, registration rejection, and logout.
+
+## 7. Documentation and Neon Deployment
+
+- [ ] 7.1 Update `README.md` with prerequisites, exact compatible Prisma 7 package majors, Neon Managed Better Auth setup, Neon pooled/direct URL purposes, required environment variables, local migration commands, testing scripts, timezone behavior, daily attribution, streak definitions, and the no-backfill limitation; verify a fresh shell can follow the setup.
+- [ ] 7.2 Add a Vercel + Neon Free deployment guide covering current plan quotas, pooled runtime URL, direct migration URL, Neon Auth base URL/cookie secret, trusted domains, controlled first-owner setup, and `prisma migrate deploy`; verify commands and variables match the project configuration.
+- [ ] 7.3 Smoke-test the production build against Neon using the pooled runtime URL and direct migration URL; verify sign-in, timer accumulation, daily streak records, calendar navigation, daily-log persistence, logout, and migration deploy.
 
 ## Workflow follow-up
 
-- Review the implementation against the three spec deltas and resolve any gaps before archiving.
+- Review the implementation against the four spec deltas (`time-tracking`, `activity-streaks`, `daily-log`, and `single-user-auth`) and resolve any gaps before archiving.
 - Archive the change with `openspec archive add-personal-tracking` after the owner accepts the implemented app.

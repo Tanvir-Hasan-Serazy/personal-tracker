@@ -7,4 +7,12 @@ datasource db {
     provider = "postgresql"
 }
 
-// model User { }
+model Activity {
+    id             String    @id @default(uuid())
+    name           String
+    totalSeconds   Int
+    targetSeconds  Int?
+    timerStartedAt DateTime?
+    createdAt      DateTime  @default(now())
+    updatedAt      DateTime  @updatedAt
+}
