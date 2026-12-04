@@ -1,10 +1,3 @@
 import { auth } from "@/lib/auth/server";
 
-export default auth.middleware({
-  loginUrl: "/auth/sign-in",
-  publicRoutes: ["/auth/sign-in", "/auth/setup"],
-});
-
-export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
-};
+export const { GET, POST, PUT, PATCH, DELETE } = auth.handler();

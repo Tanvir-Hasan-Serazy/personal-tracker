@@ -12,8 +12,8 @@
 
 ## 2. App Shell and Neon Managed Better Auth
 
-- [ ] 2.1 Configure the Neon Managed Better Auth server SDK with `NEON_AUTH_BASE_URL` and `NEON_AUTH_COOKIE_SECRET`; verify email/password auth loads server-side without exposing secrets to client code.
-- [ ] 2.2 Add the Neon Managed Better Auth API route at `src/app/api/auth/[...path]/route.ts` using `auth.handler()` and a typed client from `@neon/auth/next`; verify sign-in and sign-out requests reach the managed handler.
+- [x] 2.1 Configure the Neon Managed Better Auth server SDK with `NEON_AUTH_BASE_URL` and `NEON_AUTH_COOKIE_SECRET`; verify email/password auth loads server-side without exposing secrets to client code.
+- [x] 2.2 Add the Neon Managed Better Auth API route at `src/app/api/auth/[...path]/route.ts` using `auth.handler()` and a typed client from `@neon/auth/next`; verify sign-in and sign-out requests reach the managed handler.
 - [ ] 2.3 Implement controlled initial owner setup using Neon's signed `user.before_create` webhook and an atomic application-owned owner-claim guard; verify one initial owner can be established, concurrent setup cannot create multiple owners, later sign-ups fail closed, and recovery from a failed first attempt is documented.
 - [ ] 2.4 Build owner login and logout UI with generic credential errors; verify correct credentials create a session, incorrect credentials do not, logout clears the session, and registration is not available after setup.
 - [ ] 2.5 Add a centralized server-side session helper based on Neon Managed Better Auth's `auth.getSession()`; protect every tracker Server Component and Server Action, and verify anonymous page and mutation requests are rejected even if they bypass the UI or proxy.
