@@ -1,4 +1,25 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Personal Tracker
+
+## Controlled first-owner setup
+
+Configure Neon Managed Better Auth to send the signed `user.before_create`
+webhook to `/api/webhooks/neon-auth`. The app verifies the webhook signature
+against the Neon Auth JWKS and atomically inserts the singleton `OWNER` row in
+`OwnerSetupClaim`. Only the request that inserts that row is allowed to create
+the initial account; later signup attempts are rejected.
+
+The claim is taken before Neon finishes creating the user. If the first signup
+fails after the claim is committed, setup remains closed. To recover, an
+operator must first verify in Neon Auth that no intended owner account was
+created, then delete the `OWNER` row from the application's `OwnerSetupClaim`
+table using an authenticated administrative database connection. Retry setup
+once, and confirm the row and owner account exist. Never clear the claim while
+an owner account exists.
+
+Run the automated owner-setup checks with `npm test`. Live verification of the
+Neon signature and account-creation lifecycle must be done against a disposable
+Neon development branch configured with the webhook URL; do not test recovery
+against production.
 
 ## Getting Started
 
