@@ -9,7 +9,26 @@
 * 🟢 You can import this file directly.
 */
 
+export const BodyPart = {
+  BACK: 'BACK',
+  BICEPS: 'BICEPS',
+  CHEST: 'CHEST',
+  TRICEPS: 'TRICEPS',
+  LEGS: 'LEGS',
+  SHOULDERS: 'SHOULDERS',
+  ARMS: 'ARMS',
+  CORE: 'CORE',
+  CARDIO: 'CARDIO',
+  UPPER: 'UPPER',
+  LOWER: 'LOWER',
+  FULL_BODY: 'FULL_BODY'
+} as const
+
+export type BodyPart = (typeof BodyPart)[keyof typeof BodyPart]
 
 
-// This file is empty because there are no enums in the schema.
-export {}
+export const OwnerClaimKey = {
+  OWNER: 'OWNER'
+} as const
+
+export type OwnerClaimKey = (typeof OwnerClaimKey)[keyof typeof OwnerClaimKey]

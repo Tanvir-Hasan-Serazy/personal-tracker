@@ -22,3 +22,18 @@ export * from './enums';
  * 
  */
 export type Activity = Prisma.ActivityModel
+/**
+ * Model ActivityDay
+ * 
+ */
+export type ActivityDay = Prisma.ActivityDayModel
+/**
+ * Model DailyLog
+ * 
+ */
+export type DailyLog = Prisma.DailyLogModel
+/**
+ * Model OwnerSetupClaim
+ * 
+ */
+export type OwnerSetupClaim = Prisma.OwnerSetupClaimModel

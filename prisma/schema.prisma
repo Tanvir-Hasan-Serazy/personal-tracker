@@ -7,12 +7,58 @@ datasource db {
     provider = "postgresql"
 }
 
+enum BodyPart {
+    BACK
+    BICEPS
+    CHEST
+    TRICEPS
+    LEGS
+    SHOULDERS
+    ARMS
+    CORE
+    CARDIO
+    UPPER
+    LOWER
+    FULL_BODY
+}
+
+enum OwnerClaimKey {
+    OWNER
+}
+
 model Activity {
-    id             String    @id @default(uuid())
-    name           String
+    id             String        @id @default(uuid())
+    name           String        @unique
     totalSeconds   Int
     targetSeconds  Int?
     timerStartedAt DateTime?
-    createdAt      DateTime  @default(now())
-    updatedAt      DateTime  @updatedAt
+    days           ActivityDay[]
+    createdAt      DateTime      @default(now())
+    updatedAt      DateTime      @updatedAt
+}
+
+model ActivityDay {
+    activityId     String
+    day            DateTime @db.Date
+    trackedSeconds Int
+    createdAt      DateTime @default(now())
+    updatedAt      DateTime @updatedAt
+
+    activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+    @@id([activityId, day])
+}
+
+model DailyLog {
+    id        String     @id @default(uuid())
+    logDate   DateTime   @unique @db.Date
+    calories  Int
+    bodyParts BodyPart[]
+    createdAt DateTime   @default(now())
+    updatedAt DateTime   @updatedAt
+}
+
+model OwnerSetupClaim {
+    id        OwnerClaimKey @id @default(OWNER)
+    createdAt DateTime      @default(now())
 }

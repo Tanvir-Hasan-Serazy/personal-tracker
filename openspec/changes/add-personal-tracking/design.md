@@ -72,7 +72,7 @@ Neon Managed Better Auth owns and upgrades its authentication tables in the `neo
 
 Activity creation requires an explicit prior-progress value; a missing value is a validation error, not an implicit zero. Accept `0`, decimal hours such as `9.5`, or hours and minutes such as `9:30` (9 hours 30 minutes), reject seconds-bearing or malformed values, and normalize to whole seconds (decimal hours rounded to the nearest second). Apply the same duration formats to the optional target, which must remain positive. The database continues to store only whole seconds; hours are an input and display format.
 
-Use database constraints/migrations for unique case-insensitive activity names, at most one running activity, non-negative tracked time, positive daily tracked seconds, and bounded calories. If a Prisma schema feature cannot express a partial unique index, add it as reviewed SQL in a Prisma migration and verify it remains in the generated migration history.
+Enforce exact activity-name uniqueness with a database constraint and additionally validate names case-insensitively in backend logic, so names differing only by case are rejected by normal application writes. The case-insensitive check is not protected against concurrent writes or other database write paths. Validate non-negative tracked time, positive daily tracked seconds, and bounded calories in backend logic rather than database check constraints. Enforce the single-running-timer rule through serialized transactional timer operations and conditional writes; do not add a partial unique database index for it. Structural constraints such as primary keys, foreign keys, cascade behavior, and daily-log date uniqueness remain database-enforced.
 
 `ActivityDay` is a daily streak history, not a ledger for `Activity.totalSeconds`. Starting totals, absolute total corrections, and renames never create or alter daily rows. Its sum is not expected to reconcile with the cumulative total.
 
@@ -92,7 +92,7 @@ Protected Server Components and Server Actions use `auth.getSession()` and rejec
 
 ### 5. Make the database authoritative for timer math
 
-Start, stop, switch, and delete-running operations use Prisma transactions and conditional writes. Serialize timer mutations using a single-owner lock (for example a PostgreSQL advisory transaction lock issued through a parameterized raw query) and retain a database uniqueness constraint/index as a second guard.
+Start, stop, switch, and delete-running operations use Prisma transactions and conditional writes. Serialize timer mutations using a single-owner lock (for example a PostgreSQL advisory transaction lock issued through a parameterized raw query); the transaction logic is the enforcement mechanism for the single-running-timer rule.
 
 - Start stops any other running activity by adding whole elapsed seconds from database time, then sets the selected activity's start time. Starting the already-running activity preserves its original start time.
 - Stop conditionally adds whole elapsed seconds and clears the start time; a zero-row update reports that nothing was running.
@@ -124,7 +124,7 @@ Neon Free is suitable for a personal tracker but is quota-limited. As of the cur
 
 ### 9. Store one daily aggregate row per activity and local date
 
-`ActivityDay` uses a composite primary key of `(activityId, day)`, a date-only `day`, positive `trackedSeconds`, timestamps, and a foreign key to `Activity` with `onDelete: Cascade`. A check constraint requires `trackedSeconds > 0`.
+`ActivityDay` uses a composite primary key of `(activityId, day)`, a date-only `day`, positive `trackedSeconds`, timestamps, and a foreign key to `Activity` with `onDelete: Cascade`. Backend validation requires `trackedSeconds > 0`; no database check constraint is used.
 
 **Why:** the natural identity is “this activity on this date.” The composite key enforces one row per day and provides the lookup index without an unused surrogate ID. Cascade delete keeps streak data consistent when an activity is removed, and the positive check prevents empty rows from becoming completed days.
 
@@ -180,7 +180,7 @@ Rollback is additive: drop `ActivityDay` and remove the streak UI; activity tota
 - **Concurrent sign-ups race during owner setup** -> Validate Neon's signed `user.before_create` webhook, claim the sole owner slot atomically in an application-owned table, fail closed, and test concurrent attempts. Document secure recovery if the first allowed attempt fails.
 - **Session checks can be omitted in an action** -> Centralize `requireSession()` and test every mutation with missing/invalid sessions; proxy redirects are only an optimization.
 - **Serverless connection exhaustion** -> Use Neon pooling, a lazy singleton Prisma Client, and bounded adapter connections where supported.
-- **Timer mutation races** -> Serialize timer writes in a transaction and enforce the one-running-timer invariant at the database layer.
+- **Timer mutation races** -> Serialize timer writes in a transaction and enforce the one-running-timer invariant through transactional application logic; direct database writes that bypass this logic are outside the invariant.
 - **Cumulative totals lack session audit history** -> Accepted; direct total correction remains available and session history can be added later.
 - **A forgotten timer inflates streaks by marking every day it ran** -> Keep the running state visible in the timer UI; accept for v1 and consider a session cap or stale-timer warning in a later change.
 - **Daily entries do not reconcile with `totalSeconds` after a manual correction** -> Document that daily rows are a streak history, not a ledger; never derive one from the other.

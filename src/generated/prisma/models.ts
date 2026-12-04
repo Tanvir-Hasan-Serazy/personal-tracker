@@ -9,4 +9,7 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Activity'
+export type * from './models/ActivityDay'
+export type * from './models/DailyLog'
+export type * from './models/OwnerSetupClaim'
 export type * from './commonInputTypes'

@@ -8,11 +8,11 @@ Let the owner build cumulative focused-time totals per named activity, run a per
 
 ### Requirement: Activity management
 
-The system SHALL let the owner create activities with a unique name and an optional positive hour target. The owner SHALL be able to rename an activity, adjust its total and target, and delete it after confirmation. When editing, the current total SHALL be shown and remain correctable.
+The system SHALL let the owner create activities with a unique name and an optional positive hour target. The database SHALL enforce exact name uniqueness, and backend validation SHALL reject trimmed activity names that match existing names while ignoring case. The owner SHALL be able to rename an activity, adjust its total and target, and delete it after confirmation. When editing, the current total SHALL be shown and remain correctable.
 
 #### Scenario: Duplicate name is rejected
 
-- **WHEN** the owner tries to create an activity whose trimmed name matches an existing activity while ignoring case
+- **WHEN** the owner tries to create an activity whose trimmed name matches an existing trimmed name while ignoring case
 - **THEN** the system rejects the duplicate and keeps the existing activity unchanged
 
 #### Scenario: Delete an activity

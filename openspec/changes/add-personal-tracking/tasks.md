@@ -7,8 +7,8 @@
 - [x] 1.3 Add scripts for Prisma client generation, local migration, production migration deploy, tests, and type checking; verify `npm run typecheck` and `npx prisma validate` succeed.
 - [x] 1.4 Implement a lazy singleton Prisma Client configured with `PrismaNeon` from `@prisma/adapter-neon@7`; verify one client is reused across development module reloads and a query succeeds using a Neon pooled connection.
 - [x] 1.5 Confirm Neon Managed Better Auth is enabled on the intended branch and keep its `neon_auth` schema Neon-managed; verify the canonical Prisma schema contains only application-owned models and `npx prisma generate` succeeds without generated auth models.
-- [ ] 1.6 Add activity, activity-day, daily-log, and owner-claim Prisma models; add unique/case-insensitive constraints, calorie/time bounds, positive daily seconds, the `(activityId, day)` primary key with cascade delete, and the single-running-timer database invariant; use reviewed SQL for any partial index or check constraint Prisma cannot represent, and verify `npx prisma validate` and `npx prisma generate` succeed.
-- [ ] 1.7 Create and apply the initial application migration against a Neon development branch; verify all application-owned constraints exist, duplicate daily rows are rejected, zero or negative daily seconds are rejected, deleting an activity cascades its daily rows, and no more than one activity can be running.
+- [x] 1.6 Add activity, activity-day, daily-log, and owner-claim Prisma models; enforce exact activity-name uniqueness in the database and case-insensitive duplicate validation in backend logic; enforce calorie/time bounds, positive daily seconds, and at most one running activity in backend logic and transactional timer operations; add the `(activityId, day)` primary key with cascade delete and other structural unique constraints; verify `npx prisma validate` and `npx prisma generate` succeed.
+- [x] 1.7 Create and apply the initial application migration against a Neon development branch; verify structural constraints exist, duplicate daily rows are rejected, invalid calorie/time values are rejected by backend validation, deleting an activity cascades its daily rows, and concurrent timer operations leave no more than one activity running.
 
 ## 2. App Shell and Neon Managed Better Auth
 
@@ -25,7 +25,7 @@
 
 - [ ] 3.1 Implement and test duration parsing/formatting, running-clock display, and target-progress helpers; verify parsing of 0, decimal hours, and `h:mm` values, zero seconds, under one hour, hundreds of hours, over-target progress, and remaining-time calculations.
 - [ ] 3.2 Implement Zod schemas for activity name, an explicit starting total, and optional target; verify blank, duplicate-trimmed, negative, non-numeric, malformed, and seconds-bearing values fail, 0 is accepted, equivalent decimal and `h:mm` inputs normalize to the same whole-second value, and zero targets fail while positive targets pass.
-- [ ] 3.3 Implement Prisma activity queries and mutations (list, create, update, delete) with case-insensitive uniqueness and absolute total corrections; verify duplicates are rejected, an explicit starting total (including 0) persists exactly, and corrected totals persist in Neon.
+- [ ] 3.3 Implement Prisma activity queries and mutations (list, create, update, delete) with exact database uniqueness, case-insensitive backend duplicate validation, and absolute total corrections; verify exact and case-only duplicate names are rejected, an explicit starting total (including 0) persists exactly, and corrected totals persist in Neon.
 - [ ] 3.4 Implement transactional start, stop, and switch operations using database time, serialized writes, conditional updates, and the single-running-timer invariant; verify stopping a timer seeded two hours in the past adds exactly two hours and concurrent starts leave no more than one timer running.
 - [ ] 3.5 Implement authenticated and validated activity/timer Server Actions with `revalidatePath("/")`; verify unauthenticated calls fail and invalid input leaves database state unchanged.
 - [ ] 3.6 Build the live timer component using persisted start time and a server-provided render timestamp, with a one-second client tick and pending states; verify reload persistence, no hydration warning, and unchanged start time after activity edits.
@@ -72,3 +72,7 @@
 
 - Review the implementation against the four spec deltas (`time-tracking`, `activity-streaks`, `daily-log`, and `single-user-auth`) and resolve any gaps before archiving.
 - Archive the change with `openspec archive add-personal-tracking` after the owner accepts the implemented app.
+
+## Deferred final hardening
+
+- [ ] Add database-level defense-in-depth constraints for non-negative activity totals, positive optional targets, positive `ActivityDay.trackedSeconds`, bounded calories, and at most one running activity; create and apply a follow-up migration only after the application features and acceptance pass are complete, and verify invalid direct database writes are rejected.

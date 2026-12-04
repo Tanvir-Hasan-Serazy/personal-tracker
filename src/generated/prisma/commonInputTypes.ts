@@ -156,6 +156,23 @@ export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDateTimeFilter<$PrismaModel>
 }
 
+export type EnumOwnerClaimKeyFilter<$PrismaModel = never> = {
+  equals?: $Enums.OwnerClaimKey | Prisma.EnumOwnerClaimKeyFieldRefInput<$PrismaModel>
+  in?: $Enums.OwnerClaimKey[] | Prisma.ListEnumOwnerClaimKeyFieldRefInput<$PrismaModel>
+  notIn?: $Enums.OwnerClaimKey[] | Prisma.ListEnumOwnerClaimKeyFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumOwnerClaimKeyFilter<$PrismaModel> | $Enums.OwnerClaimKey
+}
+
+export type EnumOwnerClaimKeyWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.OwnerClaimKey | Prisma.EnumOwnerClaimKeyFieldRefInput<$PrismaModel>
+  in?: $Enums.OwnerClaimKey[] | Prisma.ListEnumOwnerClaimKeyFieldRefInput<$PrismaModel>
+  notIn?: $Enums.OwnerClaimKey[] | Prisma.ListEnumOwnerClaimKeyFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumOwnerClaimKeyWithAggregatesFilter<$PrismaModel> | $Enums.OwnerClaimKey
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumOwnerClaimKeyFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumOwnerClaimKeyFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -311,6 +328,23 @@ export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedDateTimeFilter<$PrismaModel>
   _max?: Prisma.NestedDateTimeFilter<$PrismaModel>
+}
+
+export type NestedEnumOwnerClaimKeyFilter<$PrismaModel = never> = {
+  equals?: $Enums.OwnerClaimKey | Prisma.EnumOwnerClaimKeyFieldRefInput<$PrismaModel>
+  in?: $Enums.OwnerClaimKey[] | Prisma.ListEnumOwnerClaimKeyFieldRefInput<$PrismaModel>
+  notIn?: $Enums.OwnerClaimKey[] | Prisma.ListEnumOwnerClaimKeyFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumOwnerClaimKeyFilter<$PrismaModel> | $Enums.OwnerClaimKey
+}
+
+export type NestedEnumOwnerClaimKeyWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.OwnerClaimKey | Prisma.EnumOwnerClaimKeyFieldRefInput<$PrismaModel>
+  in?: $Enums.OwnerClaimKey[] | Prisma.ListEnumOwnerClaimKeyFieldRefInput<$PrismaModel>
+  notIn?: $Enums.OwnerClaimKey[] | Prisma.ListEnumOwnerClaimKeyFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumOwnerClaimKeyWithAggregatesFilter<$PrismaModel> | $Enums.OwnerClaimKey
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumOwnerClaimKeyFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumOwnerClaimKeyFilter<$PrismaModel>
 }
 
 

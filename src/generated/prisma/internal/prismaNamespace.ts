@@ -397,7 +397,10 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 
 export const ModelName = {
-  Activity: 'Activity'
+  Activity: 'Activity',
+  ActivityDay: 'ActivityDay',
+  DailyLog: 'DailyLog',
+  OwnerSetupClaim: 'OwnerSetupClaim'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -413,7 +416,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "activity"
+    modelProps: "activity" | "activityDay" | "dailyLog" | "ownerSetupClaim"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -491,6 +494,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ActivityDay: {
+      payload: Prisma.$ActivityDayPayload<ExtArgs>
+      fields: Prisma.ActivityDayFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ActivityDayFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityDayPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ActivityDayFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityDayPayload>
+        }
+        findFirst: {
+          args: Prisma.ActivityDayFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityDayPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ActivityDayFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityDayPayload>
+        }
+        findMany: {
+          args: Prisma.ActivityDayFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityDayPayload>[]
+        }
+        create: {
+          args: Prisma.ActivityDayCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityDayPayload>
+        }
+        createMany: {
+          args: Prisma.ActivityDayCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ActivityDayCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityDayPayload>[]
+        }
+        delete: {
+          args: Prisma.ActivityDayDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityDayPayload>
+        }
+        update: {
+          args: Prisma.ActivityDayUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityDayPayload>
+        }
+        deleteMany: {
+          args: Prisma.ActivityDayDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ActivityDayUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ActivityDayUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityDayPayload>[]
+        }
+        upsert: {
+          args: Prisma.ActivityDayUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityDayPayload>
+        }
+        aggregate: {
+          args: Prisma.ActivityDayAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateActivityDay>
+        }
+        groupBy: {
+          args: Prisma.ActivityDayGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ActivityDayGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ActivityDayCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ActivityDayCountAggregateOutputType> | number
+        }
+      }
+    }
+    DailyLog: {
+      payload: Prisma.$DailyLogPayload<ExtArgs>
+      fields: Prisma.DailyLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DailyLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DailyLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyLogPayload>
+        }
+        findFirst: {
+          args: Prisma.DailyLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DailyLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyLogPayload>
+        }
+        findMany: {
+          args: Prisma.DailyLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyLogPayload>[]
+        }
+        create: {
+          args: Prisma.DailyLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyLogPayload>
+        }
+        createMany: {
+          args: Prisma.DailyLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DailyLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyLogPayload>[]
+        }
+        delete: {
+          args: Prisma.DailyLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyLogPayload>
+        }
+        update: {
+          args: Prisma.DailyLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.DailyLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DailyLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DailyLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.DailyLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyLogPayload>
+        }
+        aggregate: {
+          args: Prisma.DailyLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDailyLog>
+        }
+        groupBy: {
+          args: Prisma.DailyLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DailyLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DailyLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DailyLogCountAggregateOutputType> | number
+        }
+      }
+    }
+    OwnerSetupClaim: {
+      payload: Prisma.$OwnerSetupClaimPayload<ExtArgs>
+      fields: Prisma.OwnerSetupClaimFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OwnerSetupClaimFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OwnerSetupClaimPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OwnerSetupClaimFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OwnerSetupClaimPayload>
+        }
+        findFirst: {
+          args: Prisma.OwnerSetupClaimFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OwnerSetupClaimPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OwnerSetupClaimFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OwnerSetupClaimPayload>
+        }
+        findMany: {
+          args: Prisma.OwnerSetupClaimFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OwnerSetupClaimPayload>[]
+        }
+        create: {
+          args: Prisma.OwnerSetupClaimCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OwnerSetupClaimPayload>
+        }
+        createMany: {
+          args: Prisma.OwnerSetupClaimCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OwnerSetupClaimCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OwnerSetupClaimPayload>[]
+        }
+        delete: {
+          args: Prisma.OwnerSetupClaimDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OwnerSetupClaimPayload>
+        }
+        update: {
+          args: Prisma.OwnerSetupClaimUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OwnerSetupClaimPayload>
+        }
+        deleteMany: {
+          args: Prisma.OwnerSetupClaimDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OwnerSetupClaimUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OwnerSetupClaimUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OwnerSetupClaimPayload>[]
+        }
+        upsert: {
+          args: Prisma.OwnerSetupClaimUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OwnerSetupClaimPayload>
+        }
+        aggregate: {
+          args: Prisma.OwnerSetupClaimAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOwnerSetupClaim>
+        }
+        groupBy: {
+          args: Prisma.OwnerSetupClaimGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OwnerSetupClaimGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OwnerSetupClaimCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OwnerSetupClaimCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -541,6 +766,37 @@ export const ActivityScalarFieldEnum = {
 } as const
 
 export type ActivityScalarFieldEnum = (typeof ActivityScalarFieldEnum)[keyof typeof ActivityScalarFieldEnum]
+
+
+export const ActivityDayScalarFieldEnum = {
+  activityId: 'activityId',
+  day: 'day',
+  trackedSeconds: 'trackedSeconds',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ActivityDayScalarFieldEnum = (typeof ActivityDayScalarFieldEnum)[keyof typeof ActivityDayScalarFieldEnum]
+
+
+export const DailyLogScalarFieldEnum = {
+  id: 'id',
+  logDate: 'logDate',
+  calories: 'calories',
+  bodyParts: 'bodyParts',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DailyLogScalarFieldEnum = (typeof DailyLogScalarFieldEnum)[keyof typeof DailyLogScalarFieldEnum]
+
+
+export const OwnerSetupClaimScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt'
+} as const
+
+export type OwnerSetupClaimScalarFieldEnum = (typeof OwnerSetupClaimScalarFieldEnum)[keyof typeof OwnerSetupClaimScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -612,6 +868,34 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
  * Reference to a field of type 'DateTime[]'
  */
 export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
+    
+
+
+/**
+ * Reference to a field of type 'BodyPart[]'
+ */
+export type ListEnumBodyPartFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BodyPart[]'>
+    
+
+
+/**
+ * Reference to a field of type 'BodyPart'
+ */
+export type EnumBodyPartFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BodyPart'>
+    
+
+
+/**
+ * Reference to a field of type 'OwnerClaimKey'
+ */
+export type EnumOwnerClaimKeyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OwnerClaimKey'>
+    
+
+
+/**
+ * Reference to a field of type 'OwnerClaimKey[]'
+ */
+export type ListEnumOwnerClaimKeyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OwnerClaimKey[]'>
     
 
 
@@ -780,6 +1064,9 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   activity?: Prisma.ActivityOmit
+  activityDay?: Prisma.ActivityDayOmit
+  dailyLog?: Prisma.DailyLogOmit
+  ownerSetupClaim?: Prisma.OwnerSetupClaimOmit
 }
 
 /* Types for Logging */

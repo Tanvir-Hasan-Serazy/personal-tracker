@@ -51,7 +51,10 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
-  Activity: 'Activity'
+  Activity: 'Activity',
+  ActivityDay: 'ActivityDay',
+  DailyLog: 'DailyLog',
+  OwnerSetupClaim: 'OwnerSetupClaim'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -81,6 +84,37 @@ export const ActivityScalarFieldEnum = {
 } as const
 
 export type ActivityScalarFieldEnum = (typeof ActivityScalarFieldEnum)[keyof typeof ActivityScalarFieldEnum]
+
+
+export const ActivityDayScalarFieldEnum = {
+  activityId: 'activityId',
+  day: 'day',
+  trackedSeconds: 'trackedSeconds',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ActivityDayScalarFieldEnum = (typeof ActivityDayScalarFieldEnum)[keyof typeof ActivityDayScalarFieldEnum]
+
+
+export const DailyLogScalarFieldEnum = {
+  id: 'id',
+  logDate: 'logDate',
+  calories: 'calories',
+  bodyParts: 'bodyParts',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DailyLogScalarFieldEnum = (typeof DailyLogScalarFieldEnum)[keyof typeof DailyLogScalarFieldEnum]
+
+
+export const OwnerSetupClaimScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt'
+} as const
+
+export type OwnerSetupClaimScalarFieldEnum = (typeof OwnerSetupClaimScalarFieldEnum)[keyof typeof OwnerSetupClaimScalarFieldEnum]
 
 
 export const SortOrder = {
