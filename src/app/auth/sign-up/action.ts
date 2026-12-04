@@ -1,31 +1,52 @@
 "use server";
 
-import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
+
+import { prisma } from "@/lib/prisma";
+import { auth } from "@/lib/auth/server";
+
+const GENERIC_SETUP_ERROR = "registration_unavailable";
 
 export async function signUpWithEmail(
   _prevState: { error: string } | null,
   formData: FormData,
 ) {
-  const email = formData.get("email") as string;
+  const name = formData.get("name");
+  const email = formData.get("email");
+  const password = formData.get("password");
 
-  if (!email) {
-    return { error: "Email address must be provided." };
+  if (
+    typeof name !== "string" ||
+    !name.trim() ||
+    typeof email !== "string" ||
+    !email.trim() ||
+    typeof password !== "string" ||
+    password.length < 8
+  ) {
+    return { error: GENERIC_SETUP_ERROR };
   }
 
-  // Optionally restrict sign ups based on email address
-  // if (!email.trim().endsWith("@my-company.com")) {
-  //  return { error: 'Email must be from my-company.com' };
-  // }
+  try {
+    const claim = await prisma.ownerSetupClaim.findUnique({
+      where: { id: "OWNER" },
+      select: { id: true },
+    });
 
-  const { error } = await auth.signUp.email({
-    email,
-    name: formData.get("name") as string,
-    password: formData.get("password") as string,
-  });
+    if (claim) {
+      return { error: GENERIC_SETUP_ERROR };
+    }
 
-  if (error) {
-    return { error: error.message || "Failed to create account" };
+    const { error } = await auth.signUp.email({
+      name: name.trim(),
+      email: email.trim(),
+      password,
+    });
+
+    if (error) {
+      return { error: GENERIC_SETUP_ERROR };
+    }
+  } catch {
+    return { error: GENERIC_SETUP_ERROR };
   }
 
   redirect("/");

@@ -7,13 +7,20 @@ export async function signInWithEmail(
   _prevState: { error: string } | null,
   formData: FormData,
 ) {
-  const { error } = await auth.signIn.email({
-    email: formData.get("email") as string,
-    password: formData.get("password") as string,
-  });
+  const email = formData.get("email");
+  const password = formData.get("password");
 
-  if (error) {
-    return { error: error.message || "Failed to sign in. Try again" };
+  if (typeof email !== "string" || typeof password !== "string") {
+    return { error: "invalid_credentials" };
+  }
+
+  try {
+    const { error } = await auth.signIn.email({ email, password });
+    if (error) {
+      return { error: "invalid_credentials" };
+    }
+  } catch {
+    return { error: "invalid_credentials" };
   }
 
   redirect("/");
