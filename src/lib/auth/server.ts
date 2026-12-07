@@ -1,13 +1,30 @@
-import { createNeonAuth } from "@neon/auth/next/server";
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { nextCookies } from "better-auth/next-js";
 
-const baseUrl = process.env.NEON_AUTH_BASE_URL;
-const cookieSecret = process.env.NEON_AUTH_COOKIE_SECRET;
+import { prisma } from "@/lib/prisma";
+import { sendPasswordResetEmail } from "@/lib/auth/email";
 
-if (!baseUrl || !cookieSecret) {
-  throw new Error("Neon auth environment variables are required.");
+const baseURL = process.env.BETTER_AUTH_URL;
+const secret = process.env.BETTER_AUTH_SECRET;
+
+if (!baseURL || !secret) {
+  throw new Error("BETTER_AUTH_URL and BETTER_AUTH_SECRET are required.");
 }
 
-export const auth = createNeonAuth({
-  baseUrl,
-  cookies: { secret: cookieSecret },
+if (secret.length < 32) {
+  throw new Error("BETTER_AUTH_SECRET must be at least 32 characters long.");
+}
+
+export const auth = betterAuth({
+  appName: "Personal Tracker",
+  baseURL,
+  secret,
+  trustedOrigins: [baseURL],
+  database: prismaAdapter(prisma, { provider: "postgresql" }),
+  emailAndPassword: {
+    enabled: true,
+    sendResetPassword: sendPasswordResetEmail,
+  },
+  plugins: [nextCookies()],
 });

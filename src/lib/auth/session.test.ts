@@ -7,9 +7,12 @@ const { getSessionFromAuth, redirect } = vi.hoisted(() => ({
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth/server", () => ({
-  auth: { getSession: getSessionFromAuth },
+  auth: { api: { getSession: getSessionFromAuth } },
 }));
 vi.mock("next/navigation", () => ({ redirect }));
+vi.mock("next/headers", () => ({
+  headers: vi.fn().mockResolvedValue(new Headers({ cookie: "test-cookie" })),
+}));
 
 import { getSession, requireSession } from "./session";
 
@@ -27,43 +30,34 @@ describe("server-side session helpers", () => {
     });
   });
 
-  it("returns the authenticated Neon session", async () => {
-    getSessionFromAuth.mockResolvedValue({ data: ownerSession, error: null });
+  it("returns the authenticated Better Auth session", async () => {
+    getSessionFromAuth.mockResolvedValue(ownerSession);
 
     await expect(getSession()).resolves.toEqual(ownerSession);
   });
 
   it("returns null when no user is signed in", async () => {
-    getSessionFromAuth.mockResolvedValue({
-      data: { session: null, user: null },
-      error: null,
-    });
+    getSessionFromAuth.mockResolvedValue(null);
 
     await expect(getSession()).resolves.toBeNull();
   });
 
   it("redirects a protected request with no session to sign in", async () => {
-    getSessionFromAuth.mockResolvedValue({
-      data: { session: null, user: null },
-      error: null,
-    });
+    getSessionFromAuth.mockResolvedValue(null);
 
     await expect(requireSession()).rejects.toThrow("redirected");
     expect(redirect).toHaveBeenCalledWith("/auth/sign-in");
   });
 
   it("allows a protected request with a valid session", async () => {
-    getSessionFromAuth.mockResolvedValue({ data: ownerSession, error: null });
+    getSessionFromAuth.mockResolvedValue(ownerSession);
 
     await expect(requireSession()).resolves.toEqual(ownerSession);
     expect(redirect).not.toHaveBeenCalled();
   });
 
   it("fails closed before action work when called without the UI", async () => {
-    getSessionFromAuth.mockResolvedValue({
-      data: { session: null, user: null },
-      error: null,
-    });
+    getSessionFromAuth.mockResolvedValue(null);
     const mutateTracker = vi.fn();
     const directAction = async () => {
       await requireSession();
@@ -75,10 +69,9 @@ describe("server-side session helpers", () => {
   });
 
   it("treats session verification errors as an anonymous session", async () => {
-    getSessionFromAuth.mockResolvedValue({
-      data: null,
-      error: { message: "private upstream detail" },
-    });
+    getSessionFromAuth.mockRejectedValue(
+      new Error("private upstream detail"),
+    );
 
     await expect(getSession()).resolves.toBeNull();
   });

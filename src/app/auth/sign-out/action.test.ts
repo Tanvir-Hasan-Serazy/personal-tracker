@@ -6,9 +6,12 @@ const { signOut, redirect } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/auth/server", () => ({
-  auth: { signOut },
+  auth: { api: { signOut } },
 }));
 vi.mock("next/navigation", () => ({ redirect }));
+vi.mock("next/headers", () => ({
+  headers: vi.fn().mockResolvedValue(new Headers({ cookie: "test-cookie" })),
+}));
 
 import { signOut as signOutAction } from "./action";
 
@@ -22,7 +25,7 @@ describe("signOut action", () => {
   });
 
   it("invalidates the session and returns to sign in", async () => {
-    signOut.mockResolvedValue({ error: null });
+    signOut.mockResolvedValue({ success: true });
 
     await expect(signOutAction()).rejects.toThrow("redirected");
 
@@ -31,19 +34,11 @@ describe("signOut action", () => {
   });
 
   it("shows a generic error if the session cannot be cleared", async () => {
-    signOut.mockResolvedValue({ error: { message: "internal details" } });
-
-    await expect(signOutAction()).resolves.toEqual({
-      error: "We couldn’t sign you out. Please try again.",
-    });
-    expect(redirect).not.toHaveBeenCalled();
-  });
-
-  it("does not expose unexpected sign-out errors", async () => {
     signOut.mockRejectedValue(new Error("internal details"));
 
     await expect(signOutAction()).resolves.toEqual({
       error: "We couldn’t sign you out. Please try again.",
     });
+    expect(redirect).not.toHaveBeenCalled();
   });
 });

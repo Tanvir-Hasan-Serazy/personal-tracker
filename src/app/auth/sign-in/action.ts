@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 
@@ -15,10 +16,10 @@ export async function signInWithEmail(
   }
 
   try {
-    const { error } = await auth.signIn.email({ email, password });
-    if (error) {
-      return { error: "invalid_credentials" };
-    }
+    await auth.api.signInEmail({
+      headers: await headers(),
+      body: { email, password },
+    });
   } catch {
     return { error: "invalid_credentials" };
   }

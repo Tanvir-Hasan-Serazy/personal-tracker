@@ -1,9 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth/server";
+import {
+  claimInitialOwner,
+  releaseOwnerClaimIfNoUser,
+} from "@/lib/auth/claim-owner";
 
 const GENERIC_SETUP_ERROR = "registration_unavailable";
 
@@ -26,6 +31,8 @@ export async function signUpWithEmail(
     return { error: GENERIC_SETUP_ERROR };
   }
 
+  let reservedOwnerSlot = false;
+
   try {
     const claim = await prisma.ownerSetupClaim.findUnique({
       where: { id: "OWNER" },
@@ -36,16 +43,23 @@ export async function signUpWithEmail(
       return { error: GENERIC_SETUP_ERROR };
     }
 
-    const { error } = await auth.signUp.email({
-      name: name.trim(),
-      email: email.trim(),
-      password,
-    });
-
-    if (error) {
+    if (!(await claimInitialOwner())) {
       return { error: GENERIC_SETUP_ERROR };
     }
+    reservedOwnerSlot = true;
+
+    await auth.api.signUpEmail({
+      headers: await headers(),
+      body: {
+        name: name.trim(),
+        email: email.trim(),
+        password,
+      },
+    });
   } catch {
+    if (reservedOwnerSlot) {
+      await releaseOwnerClaimIfNoUser();
+    }
     return { error: GENERIC_SETUP_ERROR };
   }
 

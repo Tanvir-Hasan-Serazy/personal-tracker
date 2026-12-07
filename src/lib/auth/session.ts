@@ -1,17 +1,14 @@
 import "server-only";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth/server";
 
 export async function getSession() {
   try {
-    const { data, error } = await auth.getSession();
-    if (error) {
-      return null;
-    }
-
-    return data?.user ? data : null;
+    const session = await auth.api.getSession({ headers: await headers() });
+    return session?.user ? session : null;
   } catch {
     return null;
   }
