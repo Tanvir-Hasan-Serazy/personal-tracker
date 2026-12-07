@@ -13,7 +13,7 @@ export default function ResetPasswordPage({
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center bg-gray-900 px-5 py-12 text-white">
+        <main className="flex flex-1 items-center justify-center bg-gray-900 px-5 py-12 text-white">
           <p className="text-sm text-gray-300">Loading password reset…</p>
         </main>
       }
@@ -30,7 +30,7 @@ async function ResetPasswordContent({
   const resetToken = Array.isArray(token) ? token[0] : token;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-900 px-5 py-12 text-white">
+    <main className="flex flex-1 items-center justify-center bg-gray-900 px-5 py-12 text-white">
       <section className="w-full max-w-sm">
         <p className="mb-3 text-sm text-gray-400">Personal tracker</p>
         <h1 className="text-3xl font-semibold tracking-tight">

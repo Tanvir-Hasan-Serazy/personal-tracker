@@ -19,7 +19,7 @@ async function InitialOwnerSetup() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#11140f] px-5 py-8 text-[#f2f3eb] sm:px-8">
+    <main className="relative flex flex-1 items-center justify-center overflow-hidden bg-[#11140f] px-5 py-8 text-[#f2f3eb] sm:px-8">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-[0.16] bg-[linear-gradient(rgba(225,232,207,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(225,232,207,0.07)_1px,transparent_1px)] bg-size-[64px_64px] mask-[radial-gradient(ellipse_at_center,black,transparent_75%)]"
@@ -109,7 +109,7 @@ function SetupFeature({
 
 function SetupFallback() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#11140f] px-6 text-[#a5aa9d]">
+    <main className="flex flex-1 items-center justify-center bg-[#11140f] px-6 text-[#a5aa9d]">
       <span className="text-sm">Checking owner setup…</span>
     </main>
   );
