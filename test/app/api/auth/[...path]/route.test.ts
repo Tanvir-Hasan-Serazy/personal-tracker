@@ -10,7 +10,7 @@ vi.mock("better-auth/next-js", () => ({
   toNextJsHandler: () => ({ GET: getHandler, POST: postHandler }),
 }));
 
-import { POST } from "./route";
+import { POST } from "@/app/api/auth/[...path]/route";
 
 describe("Better Auth route", () => {
   beforeEach(() => {

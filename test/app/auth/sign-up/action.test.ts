@@ -33,7 +33,7 @@ vi.mock("@/lib/auth/claim-owner", () => ({
 vi.mock("next/navigation", () => ({ redirect }));
 vi.mock("next/headers", () => ({ headers: requestHeaders }));
 
-import { signUpWithEmail } from "./action";
+import { signUpWithEmail } from "@/app/auth/sign-up/action";
 
 function ownerForm() {
   const formData = new FormData();

@@ -20,7 +20,7 @@ vi.mock("server-only", () => ({}));
 import {
   claimInitialOwner,
   releaseOwnerClaimIfNoUser,
-} from "./claim-owner";
+} from "@/lib/auth/claim-owner";
 
 describe("claimInitialOwner", () => {
   beforeEach(() => {

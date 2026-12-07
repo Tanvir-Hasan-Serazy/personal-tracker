@@ -8,7 +8,7 @@ Private activity, time, streak, and daily-log tracking for one owner.
 
 - Node.js and npm
 - A Neon Postgres database reachable from the local app
-- A Resend account with a verified sender if password-reset emails are needed
+- A Google account with 2-Step Verification and an App Password if password-reset emails are needed
 
 ### Environment
 
@@ -18,12 +18,13 @@ Copy `.env.example` to `.env` and fill in the values:
 - `DATABASE_URL_UNPOOLED`: Neon direct connection used by Prisma migrations.
 - `BETTER_AUTH_URL`: the application origin (`http://localhost:3000` for local development).
 - `BETTER_AUTH_SECRET`: a stable random secret of at least 32 characters. Keep it private and use the same value across instances of the same environment.
-- `RESEND_API_KEY` and `AUTH_EMAIL_FROM`: Resend credentials and a verified sender for password-reset emails.
+- `GMAIL_USER` and `GMAIL_APP_PASSWORD`: your Gmail address and Google App Password (not your regular password).
+- `AUTH_EMAIL_FROM`: a sender name/address using the same Gmail address as `GMAIL_USER`.
 - `APP_TIMEZONE`: timezone used to attribute activity time and daily records.
 
-The app uses self-hosted Better Auth with Neon Postgres. Initial signup is handled by the application and does not require Neon to call a local webhook, so no public tunnel is needed. The local app still needs outbound network access to reach the Neon database. Password-reset email delivery requires outbound access to Resend.
+The app uses self-hosted Better Auth with Neon Postgres. Initial signup is handled by the application and does not require Neon to call a local webhook, so no public tunnel is needed. The local app still needs outbound network access to reach the Neon database. Password-reset email delivery uses Gmail SMTP and requires outbound network access.
 
-For production, set `BETTER_AUTH_URL` to the exact public application origin, use a separate strong `BETTER_AUTH_SECRET`, and configure the Resend sender for a verified domain. Better Auth uses secure cookies in production.
+For production, set `BETTER_AUTH_URL` to the exact public application origin, use a separate strong `BETTER_AUTH_SECRET`, and configure Gmail credentials for the account that sends reset emails. Better Auth uses secure cookies in production.
 
 ### Database
 

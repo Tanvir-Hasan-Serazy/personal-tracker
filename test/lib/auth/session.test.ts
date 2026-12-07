@@ -14,7 +14,7 @@ vi.mock("next/headers", () => ({
   headers: vi.fn().mockResolvedValue(new Headers({ cookie: "test-cookie" })),
 }));
 
-import { getSession, requireSession } from "./session";
+import { getSession, requireSession } from "@/lib/auth/session";
 
 const ownerSession = {
   session: { id: "session-1" },

@@ -13,7 +13,7 @@ vi.mock("next/headers", () => ({
   headers: vi.fn().mockResolvedValue(new Headers({ cookie: "test-cookie" })),
 }));
 
-import { signOut as signOutAction } from "./action";
+import { signOut as signOutAction } from "@/app/auth/sign-out/action";
 
 describe("signOut action", () => {
   beforeEach(() => {

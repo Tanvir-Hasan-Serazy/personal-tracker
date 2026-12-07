@@ -9,7 +9,7 @@ The application currently delegates authentication to Neon Auth through `@neon/a
 **Goals:**
 - Run the Better Auth server inside the Next.js application and use the existing Prisma/Neon Postgres connection for auth persistence.
 - Support local signup without a publicly reachable callback.
-- Preserve password recovery through Resend email delivery.
+- Preserve password recovery through Gmail SMTP using the owner's Google App Password.
 - Keep the single-owner policy, existing email/password UX, server-side authorization, and logout.
 - Prevent failed or concurrent setup attempts from permanently locking owner registration.
 
@@ -30,7 +30,7 @@ The application currently delegates authentication to Neon Auth through `@neon/a
 
 5. **Use application-owned secrets and origins.** Replace Neon Auth URL/cookie-secret configuration with Better Auth's secret and application URL/trusted-origin settings. Keep the database URL unchanged. Document local and production environment requirements without requiring an externally reachable local development server.
 
-6. **Send reset messages through Resend.** Implement Better Auth's password-reset callback with Resend's HTTP API, configured by a server-only API key and verified sender address. This preserves the existing recovery flow without adding a provider SDK dependency.
+6. **Send reset messages through Gmail SMTP.** Implement Better Auth's password-reset callback with SMTP via Nodemailer, configured by a server-only Gmail address and Google App Password. Require the sender address to match the authenticated Gmail account.
 
 ## Risks / Trade-offs
 
@@ -39,7 +39,7 @@ The application currently delegates authentication to Neon Auth through `@neon/a
 - [Concurrent registrations could create extra accounts] → Enforce a database-backed single-owner invariant and test concurrent setup attempts, including cleanup/rejection of losing registrations.
 - [Existing Neon Auth identities are not automatically available to self-hosted Better Auth] → Confirm there are no existing identities before rollout; if any exist, stop for an explicit migration plan rather than silently losing access.
 - [Auth behavior depends on cookie/origin configuration] → Test localhost and production origins separately; use secure cookies in production and HTTP-only session cookies.
-- [Password recovery depends on external email delivery] → Keep reset responses generic, fail safely if Resend is unavailable, and document required Resend credentials and sender verification.
+- [Password recovery depends on external email delivery] → Keep reset responses generic, fail safely if Gmail SMTP is unavailable, and document App Password and account security requirements.
 
 ## Migration Plan
 
@@ -52,4 +52,4 @@ The application currently delegates authentication to Neon Auth through `@neon/a
 
 ## Open Questions
 
-The plan assumes Neon Postgres remains the database, no Neon Auth account needs migration, and a Resend API key plus verified sender will be configured before password recovery is used in production.
+The plan assumes Neon Postgres remains the database, no Neon Auth account needs migration, and a Gmail account with 2-Step Verification and an App Password will be configured for password recovery.

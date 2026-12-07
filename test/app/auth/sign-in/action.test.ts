@@ -13,7 +13,7 @@ vi.mock("next/headers", () => ({
   headers: vi.fn().mockResolvedValue(new Headers({ cookie: "test-cookie" })),
 }));
 
-import { signInWithEmail } from "./action";
+import { signInWithEmail } from "@/app/auth/sign-in/action";
 
 describe("signInWithEmail", () => {
   beforeEach(() => {
