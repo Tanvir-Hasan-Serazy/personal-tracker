@@ -36,7 +36,7 @@ export function SignUpForm() {
           maxLength={80}
           placeholder="Your name"
           required
-          className="h-12 rounded-xl border-white/[0.11] bg-[#10130f] px-4 text-[#f2f3eb] placeholder:text-[#656b60] focus-visible:border-[#cbd980] focus-visible:ring-[#cbd980]/25"
+          className="h-12 rounded-xl border-white/11 bg-[#10130f] px-4 text-[#f2f3eb] placeholder:text-[#656b60] focus-visible:border-[#cbd980] focus-visible:ring-[#cbd980]/25"
         />
       </div>
 
@@ -52,7 +52,7 @@ export function SignUpForm() {
           inputMode="email"
           placeholder="you@example.com"
           required
-          className="h-12 rounded-xl border-white/[0.11] bg-[#10130f] px-4 text-[#f2f3eb] placeholder:text-[#656b60] focus-visible:border-[#cbd980] focus-visible:ring-[#cbd980]/25"
+          className="h-12 rounded-xl border-white/11 bg-[#10130f] px-4 text-[#f2f3eb] placeholder:text-[#656b60] focus-visible:border-[#cbd980] focus-visible:ring-[#cbd980]/25"
         />
       </div>
 
@@ -72,14 +72,14 @@ export function SignUpForm() {
             minLength={8}
             placeholder="At least 8 characters"
             required
-            className="h-12 rounded-xl border-white/[0.11] bg-[#10130f] px-4 pr-12 text-[#f2f3eb] placeholder:text-[#656b60] focus-visible:border-[#cbd980] focus-visible:ring-[#cbd980]/25"
+            className="h-12 rounded-xl border-white/11 bg-[#10130f] px-4 pr-12 text-[#f2f3eb] placeholder:text-[#656b60] focus-visible:border-[#cbd980] focus-visible:ring-[#cbd980]/25"
           />
           <button
             type="button"
             aria-label={showPassword ? "Hide password" : "Show password"}
             aria-pressed={showPassword}
             onClick={() => setShowPassword((shown) => !shown)}
-            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-[#858b7f] transition-colors hover:text-[#f2f3eb] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#d6e78b]"
+            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-[#858b7f] transition-colors hover:text-[#f2f3eb] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#d6e78b]"
           >
             {showPassword ? (
               <EyeOff aria-hidden="true" size={17} />

@@ -68,11 +68,20 @@ describe("server-side session helpers", () => {
     expect(mutateTracker).not.toHaveBeenCalled();
   });
 
-  it("treats session verification errors as an anonymous session", async () => {
+  it("propagates session verification errors instead of treating them as anonymous", async () => {
     getSessionFromAuth.mockRejectedValue(
       new Error("private upstream detail"),
     );
 
-    await expect(getSession()).resolves.toBeNull();
+    await expect(getSession()).rejects.toThrow("private upstream detail");
+  });
+
+  it("does not redirect to sign in when session verification fails", async () => {
+    getSessionFromAuth.mockRejectedValue(
+      new Error("private upstream detail"),
+    );
+
+    await expect(requireSession()).rejects.toThrow("private upstream detail");
+    expect(redirect).not.toHaveBeenCalled();
   });
 });

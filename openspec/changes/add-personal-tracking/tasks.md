@@ -18,9 +18,9 @@
 - [x] 2.4 Verify the owner setup against a disposable Neon development branch using a publicly reachable HTTPS endpoint (for local development, expose the app through a temporary HTTPS tunnel); verify the first signup succeeds, concurrent setup creates at most one owner, later sign-ups fail closed, invalid signatures do not claim the owner slot, and documented recovery restores setup only when no owner account exists.
 - [x] 2.5 Build owner login and logout UI with generic credential errors; verify correct credentials create a session, incorrect credentials do not, logout clears the session, and registration is not available after setup.
 - [x] 2.6 Add a centralized server-side session helper based on Neon Managed Better Auth's `auth.getSession()`; protect every tracker Server Component and Server Action, and verify anonymous page and mutation requests are rejected even if they bypass the UI or proxy.
-- [ ] 2.7 Replace starter metadata and global styles with the light "personal ledger" design, app header, and mobile layout; verify starter content is gone and the shell reflows at mobile and desktop widths.
-- [ ] 2.8 Build the protected dashboard shell with session/database reads inside Suspense boundaries and a loading fallback; verify anonymous requests redirect to sign-in and `npm run build` passes with Cache Components enabled.
-- [ ] 2.9 Add dashboard error handling for session or database failures; verify a forced data-layer error shows a recovery state without exposing SQL, secrets, or raw stack traces.
+- [x] 2.7 Replace starter metadata and global styles with the light "personal ledger" design, app header, and mobile layout; verify starter content is gone and the shell reflows at mobile and desktop widths.
+- [x] 2.8 Build the protected dashboard shell with session/database reads inside Suspense boundaries and a loading fallback; verify anonymous requests redirect to sign-in and `npm run build` passes with Cache Components enabled.
+- [x] 2.9 Add dashboard error handling for session or database failures; verify a forced data-layer error shows a recovery state without exposing SQL, secrets, or raw stack traces.
 
 ## 3. Time Tracking
 
