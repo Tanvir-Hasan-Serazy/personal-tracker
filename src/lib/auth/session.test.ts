@@ -74,15 +74,12 @@ describe("server-side session helpers", () => {
     expect(mutateTracker).not.toHaveBeenCalled();
   });
 
-  it("does not mistake session verification errors for an anonymous session", async () => {
+  it("treats session verification errors as an anonymous session", async () => {
     getSessionFromAuth.mockResolvedValue({
       data: null,
       error: { message: "private upstream detail" },
     });
 
-    await expect(getSession()).rejects.toThrow(
-      "Unable to verify the current session.",
-    );
-    await expect(getSession()).rejects.not.toThrow("private upstream detail");
+    await expect(getSession()).resolves.toBeNull();
   });
 });

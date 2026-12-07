@@ -24,19 +24,6 @@ export function SignUpForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      {state?.error && (
-        <Alert
-          variant="destructive"
-          className="border-red-400/25 bg-red-400/[0.07] text-red-100"
-        >
-          <AlertTitle>Setup couldn’t be completed</AlertTitle>
-          <AlertDescription className="text-red-100/75">
-            The owner account could not be created. Check your details or try
-            again.
-          </AlertDescription>
-        </Alert>
-      )}
-
       <div className="space-y-2">
         <label htmlFor="name" className="text-sm font-medium text-[#d9dcd2]">
           Name
@@ -101,6 +88,19 @@ export function SignUpForm() {
             )}
           </button>
         </div>
+
+        {state?.error && (
+          <Alert
+            variant="destructive"
+            className="border-red-400/25 bg-red-400/[0.07] text-red-100 mt-4"
+          >
+            <AlertTitle>Setup couldn’t be completed</AlertTitle>
+            <AlertDescription className="text-red-100/75">
+              The owner account could not be created. Check your details or try
+              again.
+            </AlertDescription>
+          </Alert>
+        )}
       </div>
 
       <Button

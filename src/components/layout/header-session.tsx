@@ -8,17 +8,17 @@ import { getSession } from "@/lib/auth/session";
 
 export async function HeaderSession() {
   await connection();
-  const session = await getSession();
+  let session;
+
+  try {
+    session = await getSession();
+  } catch {
+    // The header is informational; an auth service error shouldn't block public pages.
+    return <SignInLink />;
+  }
 
   if (!session) {
-    return (
-      <Link
-        href="/auth/sign-in"
-        className="text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-      >
-        Sign in
-      </Link>
-    );
+    return <SignInLink />;
   }
 
   const user = session.user as { email?: string | null };
@@ -32,5 +32,16 @@ export async function HeaderSession() {
       ) : null}
       <LogoutButton className="h-8 px-2 text-xs sm:text-sm" />
     </div>
+  );
+}
+
+function SignInLink() {
+  return (
+    <Link
+      href="/auth/sign-in"
+      className="text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+    >
+      Sign in
+    </Link>
   );
 }
