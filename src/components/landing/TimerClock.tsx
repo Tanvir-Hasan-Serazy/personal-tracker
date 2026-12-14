@@ -40,9 +40,7 @@ export function Timer({
   const timerStartedAt = activity?.timerStartedAt ?? null;
   const isRunning = timerStartedAt !== null;
   const [elapsed, setElapsed] = useState(() =>
-    timerStartedAt
-      ? getRunningDurationSeconds(timerStartedAt, serverNow)
-      : 0,
+    timerStartedAt ? getRunningDurationSeconds(timerStartedAt, serverNow) : 0,
   );
 
   useEffect(() => {
@@ -100,7 +98,7 @@ export function Timer({
 
       {!activity ? (
         <CardContent className="py-8">
-          <p className="text-lg font-medium text-muted-foreground">
+          <p className="text-lg font-medium text-muted-foreground pt-5">
             Select an activity
           </p>
         </CardContent>
@@ -126,7 +124,7 @@ export function Timer({
               onClick={isRunning ? onStop : onStart}
               disabled={pending}
               variant={isRunning ? "destructive" : "default"}
-              className="min-h-10 gap-2 self-start px-4 sm:self-auto"
+              className="min-h-10 gap-2 self-start px-4 sm:self-auto cursor-pointer"
             >
               {isRunning ? (
                 <StopCircle size={17} aria-hidden="true" />

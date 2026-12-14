@@ -182,9 +182,7 @@ export function TrackerDashboard({
     }
     formData.set("target", target);
 
-    setActivityPending(
-      activityModal.mode === "create" ? "create" : "update",
-    );
+    setActivityPending(activityModal.mode === "create" ? "create" : "update");
     setFormError("");
 
     startTransition(async () => {
@@ -246,38 +244,37 @@ export function TrackerDashboard({
   return (
     <main
       id="main-content"
-      className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-9"
+      className="mx-auto w-full max-w-341.5 flex justify-between gap-4 px-4 py-6 lg:py-9"
     >
-      <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="mb-1.5 text-sm text-muted-foreground">
-            {formatDateKeyLabel(todayKey)}
-          </p>
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            Your day, in focus.
-          </h1>
-          <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
-            Pick an activity, start the timer, and let your streak build.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Link
-            href="/"
-            aria-current="page"
-            className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border bg-card px-3.5 text-sm font-medium text-foreground"
-          >
-            <Activity size={16} className="text-primary" /> Ledger
-          </Link>
-          <Link
-            href="/clock"
-            className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-          >
-            <Clock3 size={16} /> Clock
-          </Link>
-        </div>
-      </div>
-
       <div className="space-y-5">
+        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="mb-1.5 text-sm text-muted-foreground">
+              {formatDateKeyLabel(todayKey)}
+            </p>
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+              Your day, in focus.
+            </h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
+              Pick an activity, start the timer, and let your streak build.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Link
+              href="/"
+              aria-current="page"
+              className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border bg-card px-3.5 text-sm font-medium text-foreground"
+            >
+              <Activity size={16} className="text-primary" /> Ledger
+            </Link>
+            <Link
+              href="/clock"
+              className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              <Clock3 size={16} /> Clock
+            </Link>
+          </div>
+        </div>
         <Timer
           key={`${selectedActivity?.id ?? "none"}:${selectedActivity?.timerStartedAt ?? "idle"}:${selectedActivity?.totalSeconds ?? 0}:${serverNow}`}
           activity={selectedActivity}
@@ -381,112 +378,112 @@ export function TrackerDashboard({
             )}
           </div>
         </section>
+      </div>
 
-        <div className="grid gap-5 md:grid-cols-2">
-          <section
-            aria-labelledby="summary-heading"
-            className="rounded-xl border border-border bg-card p-5 sm:p-6"
+      <div className="flex flex-col gap-6">
+        <section
+          aria-labelledby="summary-heading"
+          className="rounded-xl border border-border bg-card p-5 sm:p-6"
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-muted-foreground">Time invested</p>
+              <h2 id="summary-heading" className="mt-1 text-lg font-semibold">
+                This week
+              </h2>
+            </div>
+            <CalendarDays
+              size={19}
+              className="text-chart-3"
+              aria-hidden="true"
+            />
+          </div>
+          <div className="mt-7 flex items-end gap-3">
+            <span className="font-mono text-4xl font-semibold tracking-tight">
+              18<span className="text-xl text-muted-foreground">h</span> 42
+              <span className="text-xl text-muted-foreground">m</span>
+            </span>
+            <span className="mb-1 inline-flex items-center gap-1 text-sm text-chart-2">
+              <ArrowUpRight size={15} /> 12%
+            </span>
+          </div>
+          <div
+            className="mt-6 flex h-16 items-end gap-2"
+            aria-label="Daily time invested chart"
           >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Time invested</p>
-                <h2 id="summary-heading" className="mt-1 text-lg font-semibold">
-                  This week
-                </h2>
-              </div>
-              <CalendarDays
-                size={19}
-                className="text-chart-3"
-                aria-hidden="true"
-              />
-            </div>
-            <div className="mt-7 flex items-end gap-3">
-              <span className="font-mono text-4xl font-semibold tracking-tight">
-                18<span className="text-xl text-muted-foreground">h</span> 42
-                <span className="text-xl text-muted-foreground">m</span>
-              </span>
-              <span className="mb-1 inline-flex items-center gap-1 text-sm text-chart-2">
-                <ArrowUpRight size={15} /> 12%
-              </span>
-            </div>
-            <div
-              className="mt-6 flex h-16 items-end gap-2"
-              aria-label="Daily time invested chart"
-            >
-              {[42, 64, 51, 78, 58, 91, 35].map((height, index) => (
+            {[42, 64, 51, 78, 58, 91, 35].map((height, index) => (
+              <div
+                key={index}
+                className="flex flex-1 flex-col items-center gap-2"
+              >
                 <div
-                  key={index}
-                  className="flex flex-1 flex-col items-center gap-2"
-                >
-                  <div
-                    className={`w-full rounded-t-sm ${index === 6 ? "bg-primary" : "bg-chart-3/70"}`}
-                    style={{ height: `${height}%` }}
-                  />
-                  <span className="text-[10px] text-muted-foreground">
-                    {["M", "T", "W", "T", "F", "S", "S"][index]}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section
-            aria-labelledby="checkin-heading"
-            className="rounded-xl border border-border bg-card p-5 sm:p-6"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 id="checkin-heading" className="text-lg font-semibold">
-                  Daily check-in
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  A small note on how you showed up.
-                </p>
+                  className={`w-full rounded-t-sm ${index === 6 ? "bg-primary" : "bg-chart-3/70"}`}
+                  style={{ height: `${height}%` }}
+                />
+                <span className="text-[10px] text-muted-foreground">
+                  {["M", "T", "W", "T", "F", "S", "S"][index]}
+                </span>
               </div>
-              <span className="rounded-md bg-secondary px-2.5 py-1 text-xs text-secondary-foreground">
-                Dec 13
-              </span>
+            ))}
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="checkin-heading"
+          className="rounded-xl border border-border bg-card p-5 sm:p-6"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 id="checkin-heading" className="text-lg font-semibold">
+                Daily check-in
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                A small note on how you showed up.
+              </p>
             </div>
-            <div className="mt-5">
-              <label
-                htmlFor="calories"
-                className="mb-2 block text-sm font-medium"
-              >
-                Calories <span className="text-muted-foreground">(kcal)</span>
-              </label>
-              <input
-                id="calories"
-                inputMode="numeric"
-                value={calories}
-                onChange={(event) => setCalories(event.target.value)}
-                placeholder="e.g. 2,100"
-                className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
-              />
-            </div>
-            <div className="mt-4">
-              <label
-                htmlFor="training"
-                className="mb-2 block text-sm font-medium"
-              >
-                Body parts trained
-              </label>
-              <input
-                id="training"
-                value={training}
-                onChange={(event) => setTraining(event.target.value)}
-                placeholder="e.g. Upper body, legs…"
-                className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
-              />
-            </div>
-            <button
-              type="button"
-              onClick={saveCheckin}
-              className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-border bg-secondary px-4 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            <span className="rounded-md bg-secondary px-2.5 py-1 text-xs text-secondary-foreground">
+              Dec 13
+            </span>
+          </div>
+          <div className="mt-5">
+            <label
+              htmlFor="calories"
+              className="mb-2 block text-sm font-medium"
             >
-              <Check size={17} /> {saved ? "Check-in saved" : "Save check-in"}
-            </button>
-          </section>
-        </div>
+              Calories <span className="text-muted-foreground">(kcal)</span>
+            </label>
+            <input
+              id="calories"
+              inputMode="numeric"
+              value={calories}
+              onChange={(event) => setCalories(event.target.value)}
+              placeholder="e.g. 2,100"
+              className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            />
+          </div>
+          <div className="mt-4">
+            <label
+              htmlFor="training"
+              className="mb-2 block text-sm font-medium"
+            >
+              Body parts trained
+            </label>
+            <input
+              id="training"
+              value={training}
+              onChange={(event) => setTraining(event.target.value)}
+              placeholder="e.g. Upper body, legs…"
+              className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={saveCheckin}
+            className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-border bg-secondary px-4 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <Check size={17} /> {saved ? "Check-in saved" : "Save check-in"}
+          </button>
+        </section>
 
         <section
           aria-labelledby="history-heading"
@@ -548,11 +545,6 @@ export function TrackerDashboard({
         </section>
       </div>
 
-      <footer className="py-7 text-center text-xs text-muted-foreground">
-        Personal Tracker <span className="mx-2 text-border">/</span> Private
-        workspace
-      </footer>
-
       {activityModal && (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-0 sm:items-center sm:p-5"
@@ -568,7 +560,10 @@ export function TrackerDashboard({
           >
             <div className="mb-5 flex items-start justify-between gap-4">
               <div>
-                <h2 id="activity-dialog-title" className="text-xl font-semibold">
+                <h2
+                  id="activity-dialog-title"
+                  className="text-xl font-semibold"
+                >
                   {activityModal.mode === "create"
                     ? "Add activity"
                     : "Edit activity"}

@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  ChevronDown,
-  Pencil,
-  Play,
-  StopCircle,
-  Trash2,
-} from "lucide-react";
+import { ChevronDown, Pencil, Play, StopCircle, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -71,23 +65,23 @@ export function ActivityCard({
     <article
       aria-label={`${activity.name} activity`}
       className={cn(
-        "rounded-xl border bg-card p-4 transition-colors sm:p-5",
+        "rounded-xl border bg-card p-4 transition-colors sm:p-5 cursor-pointer",
         selected
           ? "border-primary bg-primary/[0.035] ring-1 ring-primary/30"
           : "border-border",
       )}
     >
-      <div className="flex items-start gap-2">
+      <div className="flex items-start gap-2 cursor-pointer">
         <button
           type="button"
           onClick={onSelect}
           aria-pressed={selected}
           className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
         >
-          <span className="flex min-w-0 items-center gap-2">
+          <span className="flex min-w-0 items-center gap-2 cursor-pointer">
             <span
               aria-hidden="true"
-              className="size-2.5 shrink-0 rounded-full"
+              className="size-2.5 shrink-0 rounded-full cursor-pointer"
               style={{ backgroundColor: activity.color }}
             />
             <span className="truncate font-semibold">{activity.name}</span>
@@ -184,10 +178,7 @@ export function ActivityCard({
           <ChevronDown
             size={13}
             aria-hidden="true"
-            className={cn(
-              "transition-transform",
-              calendarOpen && "rotate-180",
-            )}
+            className={cn("transition-transform", calendarOpen && "rotate-180")}
           />
         </button>
 
