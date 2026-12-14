@@ -3,6 +3,16 @@ import { describe, expect, it } from "vitest";
 import { calculateStreaks } from "@/lib/tracking/streaks";
 
 describe("calculateStreaks", () => {
+  it("starts a streak at one completed day and increments it on the next consecutive day", () => {
+    expect(calculateStreaks(["2026-12-13"], "2026-12-13")).toEqual({
+      current: 1,
+      longest: 1,
+    });
+    expect(
+      calculateStreaks(["2026-12-13", "2026-12-14"], "2026-12-14"),
+    ).toEqual({ current: 2, longest: 2 });
+  });
+
   it("counts a run ending today", () => {
     expect(
       calculateStreaks(

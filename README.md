@@ -74,3 +74,11 @@ npm run lint
 - **Midnight and DST splitting**: Committed intervals (`timerStartedAt` to database `CURRENT_TIMESTAMP`) are partitioned at `APP_TIMEZONE` local midnights, handling multi-day runs, month/year boundaries, and 23-hour spring-forward / 25-hour fall-back DST days. Segment seconds always sum to the exact whole seconds added to `Activity.totalSeconds`; durations under one whole second produce no `ActivityDay` row.
 - **Multiple sessions and deletion**: Multiple sessions committed on the same local date increment the same `(activityId, day)` row. Deleting an activity cascades and removes its `ActivityDay` history.
 - **No-backfill limitation**: `ActivityDay` tracks daily streak history, not an accounting ledger for `Activity.totalSeconds`. Creating an activity with an existing starting total (such as `9.5` or `9:30`), correcting `totalSeconds`, or renaming an activity never creates, modifies, or backfills `ActivityDay` rows.
+
+## Activity streaks
+
+- **Complete date**: A local calendar date is complete for an activity when at least one whole second has been committed to its `ActivityDay` row by stopping or switching its timer.
+- **Current streak**: The number of consecutive complete dates ending today when today is complete, or yesterday when today is not yet complete. This one-day grace period keeps yesterday's streak alive while today's timer has not been committed yet. If neither today nor yesterday is complete, the current streak is 0.
+- **Longest streak**: The largest consecutive run of complete dates in the activity's history up to today. Gaps split runs; tied runs have the same longest value. Future dates are ignored.
+
+For example, if today is 14 December and 12–13 December are complete but today is not, the current streak is 2. If 14 December is then committed, it becomes 3. If only 12 and 14 December are complete, the gap makes the current streak 1 (assuming today is the 14th). Streaks are calculated independently for each activity using `APP_TIMEZONE`; calendar date keys are compared as dates, so month/year boundaries do not break consecutive runs. Starting totals and manual total corrections do not count as complete dates.

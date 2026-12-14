@@ -50,6 +50,37 @@ function makeActivity(overrides: Partial<TrackedActivity> = {}): TrackedActivity
 }
 
 describe("ActivityCard", () => {
+  it("shows per-activity streak counts and an expandable calendar", () => {
+    const html = renderToStaticMarkup(
+      React.createElement(ActivityCard, {
+        activity: makeActivity({
+          days: [{ dateKey: "2026-12-14", trackedSeconds: 3_600 }],
+          currentStreak: 1,
+          longestStreak: 4,
+        }),
+        selected: true,
+        calendarOpen: true,
+        pending: false,
+        disabled: false,
+        todayKey: "2026-12-14",
+        currentMonthKey: "2026-12",
+        onSelect: noop,
+        onToggleCalendar: noop,
+        onStart: noop,
+        onStop: noop,
+        onEdit: noop,
+        onDelete: noop,
+      }),
+    );
+
+    expect(html).toContain("Current streak: 1d");
+    expect(html).toContain("Longest: 4d");
+    expect(html).toContain('aria-expanded="true"');
+    expect(html).toContain("Learn programming");
+    expect(html).toContain("Activity calendar");
+    expect(html).toContain('aria-label="Mon, Dec 14, 2026: 1h tracked"');
+  });
+
   it("displays 0, 9.5, and 9:30 totals as 0h and 9h 30m without a target bar", () => {
     const zeroHtml = renderToStaticMarkup(
       React.createElement(ActivityCard, {

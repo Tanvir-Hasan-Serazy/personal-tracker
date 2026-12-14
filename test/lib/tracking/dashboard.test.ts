@@ -121,4 +121,55 @@ describe("getTrackerSnapshot", () => {
     );
     expect(getDailyLogByDate).toHaveBeenCalledWith("2026-12-14");
   });
+
+  it("keeps activity streaks separate and defaults new activities to an empty calendar", async () => {
+    listActivities.mockResolvedValue([
+      {
+        id: "activity-1",
+        name: "Writing",
+        totalSeconds: 7_200,
+        targetSeconds: null,
+        timerStartedAt: null,
+        days: [
+          { day: new Date("2026-12-13T00:00:00.000Z"), trackedSeconds: 1_800 },
+          { day: new Date("2026-12-14T00:00:00.000Z"), trackedSeconds: 5_400 },
+        ],
+      },
+      {
+        id: "activity-2",
+        name: "Reading",
+        totalSeconds: 0,
+        targetSeconds: null,
+        timerStartedAt: null,
+        days: [],
+      },
+    ]);
+
+    const snapshot = await getTrackerSnapshot();
+
+    expect(
+      snapshot.trackedActivities.map((activity) => ({
+        id: activity.id,
+        days: activity.days,
+        currentStreak: activity.currentStreak,
+        longestStreak: activity.longestStreak,
+      })),
+    ).toEqual([
+      {
+        id: "activity-1",
+        days: [
+          { dateKey: "2026-12-13", trackedSeconds: 1_800 },
+          { dateKey: "2026-12-14", trackedSeconds: 5_400 },
+        ],
+        currentStreak: 2,
+        longestStreak: 2,
+      },
+      {
+        id: "activity-2",
+        days: [],
+        currentStreak: 0,
+        longestStreak: 0,
+      },
+    ]);
+  });
 });

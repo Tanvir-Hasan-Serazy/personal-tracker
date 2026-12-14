@@ -407,6 +407,11 @@ describe("timer and daily-attribution acceptance scenarios", () => {
     const completedReading = snapshotAfterComplete.trackedActivities.find(
       (a) => a.id === reading.id,
     )!;
+    expect(completedReading.days).toEqual([
+      { dateKey: "2026-12-14", trackedSeconds: 1_800 },
+    ]);
+    expect(completedReading.currentStreak).toBe(1);
+    expect(completedReading.longestStreak).toBe(1);
     const cardHtml = renderToStaticMarkup(
       React.createElement(ActivityCard, {
         activity: completedReading,
@@ -447,6 +452,7 @@ describe("timer and daily-attribution acceptance scenarios", () => {
     state.dbNow = new Date("2026-12-14T23:30:00.000Z");
     await startTimerAction(formData({ id: writing.id }));
     state.dbNow = new Date("2026-12-15T00:30:00.000Z");
+    vi.setSystemTime(state.dbNow);
     await stopTimerAction(formData({ id: writing.id }));
     expect(state.activities[0].totalSeconds).toBe(9_000);
     expect(
@@ -463,6 +469,16 @@ describe("timer and daily-attribution acceptance scenarios", () => {
           d.day.getTime() === new Date("2026-12-15T00:00:00.000Z").getTime(),
       )?.trackedSeconds,
     ).toBe(1_800);
+    const afterMidnight = await getTrackerSnapshot();
+    const writingAfterMidnight = afterMidnight.trackedActivities.find(
+      (activity) => activity.id === writing.id,
+    )!;
+    expect(writingAfterMidnight.days).toEqual([
+      { dateKey: "2026-12-14", trackedSeconds: 7_200 },
+      { dateKey: "2026-12-15", trackedSeconds: 1_800 },
+    ]);
+    expect(writingAfterMidnight.currentStreak).toBe(2);
+    expect(writingAfterMidnight.longestStreak).toBe(2);
     assertSingleRunningInvariant();
 
     // 10. Delete running activity discards unrecorded elapsed time, cascades ActivityDay rows, leaves 0 running

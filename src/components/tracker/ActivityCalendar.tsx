@@ -101,10 +101,11 @@ export function ActivityCalendar({
                 <span
                   key={day.dateKey}
                   role="gridcell"
+                  aria-current={today ? "date" : undefined}
                   aria-label={`${formatDateKeyLabel(day.dateKey)}: ${accessibleState}${future ? ", future date" : ""}`}
                   title={`${formatDateKeyLabel(day.dateKey)} · ${accessibleState}`}
                   className={cn(
-                    "relative grid h-8 place-items-center rounded-md border border-transparent text-xs tabular-nums transition-colors",
+                    "relative grid h-8 place-items-center rounded-md border border-transparent text-xs tabular-nums transition-colors motion-reduce:transition-none",
                     day.inCurrentMonth
                       ? "bg-secondary/55 text-foreground"
                       : "bg-secondary/20 text-muted-foreground/45",
