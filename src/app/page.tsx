@@ -19,7 +19,7 @@ export default function Home() {
     <Suspense
       fallback={
         <main className="flex flex-1 items-center justify-center text-muted-foreground">
-          Loading your private tracker…
+          Loading your tracker...
         </main>
       }
     >

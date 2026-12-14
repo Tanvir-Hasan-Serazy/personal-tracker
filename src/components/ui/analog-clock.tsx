@@ -1,374 +1,493 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useId, useRef, useState } from "react";
+import {
+  motion,
+  useAnimationFrame,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from "framer-motion";
 
-interface AnalogClockProps {
+/* Gruvbox tones, pushed toward a night-street dashboard */
+const c = {
+  black: "#0b0b0b",
+  bg0h: "#1d2021",
+  bg1: "#3c3836",
+  bg2: "#504945",
+  bg3: "#665c54",
+  fg: "#ebdbb2",
+  fg2: "#d5c4a1",
+  gray: "#928374",
+  yellow: "#fabd2f",
+  orange: "#fe8019",
+  red: "#fb4934",
+} as const;
+
+/**
+ * Tip: load a condensed italic face with next/font and expose it as
+ * --clock-font, e.g. Barlow Condensed (800 italic) or Oswald.
+ * Without it the clock falls back to Impact / Arial Narrow.
+ */
+const FONT =
+  'var(--clock-font, "Barlow Condensed", Impact, "Arial Narrow", "Helvetica Neue", sans-serif)';
+
+type NfsClockProps = {
+  /** Rendered width/height in px */
+  size?: number;
+  /** Sweep the second hand continuously instead of ticking */
+  smoothSeconds?: boolean;
+  /** Show the LCD date readout under the hub */
+  showDate?: boolean;
+  /** Small caption on the dial */
+  label?: string;
   className?: string;
-}
+};
 
-const ROMAN_NUMERALS = [
-  "XII",
-  "I",
-  "II",
-  "III",
-  "IV",
-  "V",
-  "VI",
-  "VII",
-  "VIII",
-  "IX",
-  "X",
-  "XI",
-];
-
-function getClockAngles(date: Date) {
-  const milliseconds = date.getMilliseconds();
-  const seconds = date.getSeconds() + milliseconds / 1000;
-  const minutes = date.getMinutes() + seconds / 60;
-  const hours = (date.getHours() % 12) + minutes / 60;
-
-  return {
-    hour: hours * 30,
-    minute: minutes * 6,
-    second: seconds * 6,
+/** Keeps an angle continuous across 359 -> 0 so hands never rewind. */
+function createUnwrapper() {
+  let prev: number | null = null;
+  let turns = 0;
+  return (deg: number) => {
+    if (prev !== null && deg < prev - 180) turns += 360;
+    prev = deg;
+    return deg + turns;
   };
 }
 
-export default function AnalogClock({ className = "" }: AnalogClockProps) {
-  const [now, setNow] = useState<Date | null>(null);
-  const id = useId().replace(/:/g, "");
+const polar = (r: number, deg: number) => {
+  const a = (deg * Math.PI) / 180;
+  return { x: 100 + r * Math.sin(a), y: 100 - r * Math.cos(a) };
+};
+
+export default function AnalogClock({
+  size = 340,
+  smoothSeconds = false,
+  showDate = true,
+  label = "TIME ATTACK",
+  className,
+}: NfsClockProps) {
+  const reduceMotion = useReducedMotion();
+  const uid = useId().replace(/:/g, "");
+
+  const hourTarget = useMotionValue(0);
+  const minuteTarget = useMotionValue(0);
+  const secondTarget = useMotionValue(0);
+
+  // Loose spring so the needle snaps and bounces like a tach under load.
+  const secondSpring = useSpring(secondTarget, {
+    stiffness: 520,
+    damping: 15,
+    mass: 0.5,
+  });
+  const secondRotate =
+    smoothSeconds || reduceMotion ? secondTarget : secondSpring;
+
+  const unwrap = useRef({
+    h: createUnwrapper(),
+    m: createUnwrapper(),
+    s: createUnwrapper(),
+  });
+
+  const [ariaTime, setAriaTime] = useState("");
+  const [dateText, setDateText] = useState("");
+
+  useAnimationFrame(() => {
+    const now = new Date();
+    const ms = now.getTime() - now.getTimezoneOffset() * 60_000;
+
+    const secs = (ms / 1000) % 60;
+    const mins = (ms / 60_000) % 60;
+    const hours = (ms / 3_600_000) % 12;
+
+    secondTarget.set(
+      unwrap.current.s((smoothSeconds ? secs : Math.floor(secs)) * 6),
+    );
+    minuteTarget.set(unwrap.current.m(mins * 6));
+    hourTarget.set(unwrap.current.h(hours * 30));
+  });
 
   useEffect(() => {
-    const update = () => setNow(new Date());
-
+    const update = () => {
+      const now = new Date();
+      setAriaTime(
+        now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
+      );
+      setDateText(
+        `${now
+          .toLocaleDateString("en-US", { weekday: "short" })
+          .toUpperCase()} ${now.getDate()}`,
+      );
+    };
     update();
-
-    const interval = window.setInterval(update, 50);
-
-    return () => window.clearInterval(interval);
+    const id = setInterval(update, 1000);
+    return () => clearInterval(id);
   }, []);
 
-  const angles = now ? getClockAngles(now) : { hour: 0, minute: 0, second: 0 };
-
-  const time = now
-    ? new Intl.DateTimeFormat("en-US", {
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-      }).format(now)
-    : "--:-- --";
-
-  const date = now
-    ? new Intl.DateTimeFormat("en-US", {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-      }).format(now)
-    : "Loading...";
-
-  const rotateStyle = {
-    transformBox: "view-box" as const,
-    transformOrigin: "100px 100px",
+  const ids = {
+    chrome: `${uid}-chrome`,
+    hub: `${uid}-hub`,
+    carbon: `${uid}-carbon`,
+    backlight: `${uid}-backlight`,
+    vignette: `${uid}-vignette`,
+    glass: `${uid}-glass`,
+    grain: `${uid}-grain`,
+    dirt: `${uid}-dirt`,
+    glow: `${uid}-glow`,
+    needleGlow: `${uid}-needle-glow`,
+    shadow: `${uid}-shadow`,
+    clip: `${uid}-clip`,
   };
+
+  const pivot = (
+    <circle cx="100" cy="100" r="100" fill="none" pointerEvents="none" />
+  );
+
+  // Redline spans the last 10 minutes of the dial (300deg -> 360deg).
+  const rs = polar(83, 300);
+  const re = polar(83, 360);
+  const redline = `M ${rs.x.toFixed(2)} ${rs.y.toFixed(2)} A 83 83 0 0 1 ${re.x.toFixed(2)} ${re.y.toFixed(2)}`;
 
   return (
     <div
-      className={`w-full max-w-90 rounded-3xl border border-[#b89a5a]/20 bg-[#11110f] p-5 text-[#e9dfc8] shadow-2xl shadow-black/30 ${className}`}
+      className={className}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: "50%",
+        background: c.black,
+        boxShadow: `0 28px 50px -14px rgba(0,0,0,0.8), 0 0 46px -12px rgba(254,128,25,0.28), 0 0 0 1px ${c.bg0h}`,
+      }}
     >
-      {/* Watch face */}
-      <div className="relative mx-auto aspect-square w-full max-w-75">
-        <svg
-          viewBox="0 0 200 200"
-          className="h-full w-full overflow-visible"
-          role="img"
-          aria-label={
-            now ? `Analog clock showing ${time}` : "Analog clock loading"
-          }
-        >
-          <defs>
-            <radialGradient id={`${id}-dial`} cx="40%" cy="30%">
-              <stop offset="0%" stopColor="#30302b" />
-              <stop offset="65%" stopColor="#1b1b18" />
-              <stop offset="100%" stopColor="#10100e" />
-            </radialGradient>
+      <svg
+        viewBox="0 0 200 200"
+        width="100%"
+        height="100%"
+        role="img"
+        aria-label={
+          ariaTime ? `Analog clock showing ${ariaTime}` : "Analog clock"
+        }
+      >
+        <defs>
+          {/* brushed chrome */}
+          <linearGradient id={ids.chrome} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor={c.fg2} />
+            <stop offset="0.22" stopColor={c.bg2} />
+            <stop offset="0.42" stopColor="#a89984" />
+            <stop offset="0.62" stopColor={c.bg0h} />
+            <stop offset="0.82" stopColor="#7c6f64" />
+            <stop offset="1" stopColor={c.black} />
+          </linearGradient>
+          <radialGradient id={ids.hub} cx="35%" cy="30%" r="80%">
+            <stop offset="0" stopColor={c.fg2} />
+            <stop offset="0.5" stopColor={c.bg3} />
+            <stop offset="1" stopColor={c.black} />
+          </radialGradient>
 
-            <linearGradient
-              id={`${id}-gold`}
-              x1="0%"
-              y1="0%"
-              x2="100%"
-              y2="100%"
-            >
-              <stop offset="0%" stopColor="#f4e4b5" />
-              <stop offset="45%" stopColor="#b89a5a" />
-              <stop offset="100%" stopColor="#71572e" />
-            </linearGradient>
-
-            <linearGradient
-              id={`${id}-steel`}
-              x1="0%"
-              y1="0%"
-              x2="100%"
-              y2="100%"
-            >
-              <stop offset="0%" stopColor="#f4e8c9" />
-              <stop offset="50%" stopColor="#b89a5a" />
-              <stop offset="100%" stopColor="#78613b" />
-            </linearGradient>
-
-            <filter
-              id={`${id}-shadow`}
-              x="-50%"
-              y="-50%"
-              width="200%"
-              height="200%"
-            >
-              <feGaussianBlur stdDeviation="1.5" />
-            </filter>
-          </defs>
-
-          {/* Outer bezel */}
-          <circle
-            cx="100"
-            cy="100"
-            r="98"
-            fill="#0b0b09"
-            stroke="#705c35"
-            strokeWidth="1"
-          />
-
-          <circle
-            cx="100"
-            cy="100"
-            r="95"
-            fill="none"
-            stroke="#d6bd81"
-            strokeOpacity=".65"
-            strokeWidth=".8"
-          />
-
-          <circle
-            cx="100"
-            cy="100"
-            r="91"
-            fill="#171713"
-            stroke="#5f4b2b"
-            strokeWidth="1.5"
-          />
-
-          {/* Inner dial */}
-          <circle
-            cx="100"
-            cy="100"
-            r="87"
-            fill={`url(#${id}-dial)`}
-            stroke="#b89a5a"
-            strokeOpacity=".25"
-            strokeWidth=".7"
-          />
-
-          {/* Inner decorative rings */}
-          <circle
-            cx="100"
-            cy="100"
-            r="78"
-            fill="none"
-            stroke="#b89a5a"
-            strokeOpacity=".12"
-            strokeWidth=".5"
-          />
-
-          <circle
-            cx="100"
-            cy="100"
-            r="73"
-            fill="none"
-            stroke="#b89a5a"
-            strokeOpacity=".15"
-            strokeWidth=".5"
-            strokeDasharray="1 2"
-          />
-
-          {/* Minute track */}
-          {Array.from({ length: 60 }).map((_, i) => {
-            const angle = (i * 6 * Math.PI) / 180;
-            const isHour = i % 5 === 0;
-
-            const x1 = 100 + Math.sin(angle) * 82;
-            const y1 = 100 - Math.cos(angle) * 82;
-            const x2 = 100 + Math.sin(angle) * (isHour ? 75 : 79);
-            const y2 = 100 - Math.cos(angle) * (isHour ? 75 : 79);
-
-            return (
-              <line
-                key={i}
-                x1={x1}
-                y1={y1}
-                x2={x2}
-                y2={y2}
-                stroke={isHour ? "#d4b778" : "#8c7955"}
-                strokeWidth={isHour ? 1.5 : 0.55}
-                opacity={isHour ? 0.95 : 0.55}
-                strokeLinecap="round"
-              />
-            );
-          })}
-
-          {/* Roman numerals */}
-          {ROMAN_NUMERALS.map((numeral, i) => {
-            const angle = (i * 30 * Math.PI) / 180;
-            const x = 100 + Math.sin(angle) * 63;
-            const y = 100 - Math.cos(angle) * 63;
-
-            return (
-              <text
-                key={numeral}
-                x={x}
-                y={y}
-                fill="#d8c59a"
-                fontSize="8"
-                fontFamily="Georgia, serif"
-                fontWeight="500"
-                textAnchor="middle"
-                dominantBaseline="central"
-                letterSpacing=".5"
-              >
-                {numeral}
-              </text>
-            );
-          })}
-
-          {/* Brand */}
-          <text
-            x="100"
-            y="70"
-            fill="#b89a5a"
-            fontSize="5"
-            textAnchor="middle"
-            letterSpacing="2"
-            fontFamily="Georgia, serif"
+          {/* carbon fibre weave */}
+          <pattern
+            id={ids.carbon}
+            width="5"
+            height="5"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
           >
-            ATELIER
-          </text>
+            <rect width="5" height="5" fill="#101010" />
+            <rect width="2.5" height="2.5" fill="#1d1d1d" />
+            <rect x="2.5" y="2.5" width="2.5" height="2.5" fill="#1d1d1d" />
+            <rect width="2.5" height="2.5" fill="#fff" opacity="0.03" />
+          </pattern>
 
-          <text
-            x="100"
-            y="77"
-            fill="#a89569"
-            fontSize="3.5"
-            textAnchor="middle"
-            letterSpacing="1.3"
-          >
-            AUTOMATIC
-          </text>
+          {/* amber dashboard backlight from below */}
+          <radialGradient id={ids.backlight} cx="50%" cy="100%" r="75%">
+            <stop offset="0" stopColor={c.orange} stopOpacity="0.32" />
+            <stop offset="0.55" stopColor={c.orange} stopOpacity="0.06" />
+            <stop offset="1" stopColor={c.orange} stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={ids.vignette} cx="50%" cy="50%" r="55%">
+            <stop offset="0.6" stopColor="#000" stopOpacity="0" />
+            <stop offset="1" stopColor="#000" stopOpacity="0.7" />
+          </radialGradient>
+          <linearGradient id={ids.glass} x1="0.1" y1="0" x2="0.7" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.15" />
+            <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
+          </linearGradient>
 
-          {/* Center shadow */}
-          <circle
-            cx="100"
-            cy="100"
-            r="5"
-            fill="#000"
-            opacity=".5"
-            filter={`url(#${id}-shadow)`}
-          />
-
-          {/* Hour hand */}
-          <motion.g
-            animate={{ rotate: angles.hour }}
-            transition={{ duration: 0.05, ease: "linear" }}
-            style={rotateStyle}
-          >
-            <path
-              d="M100 104 L96.8 99 L98 53 Q100 48 102 53 L103.2 99 Z"
-              fill={`url(#${id}-steel)`}
-              stroke="#594728"
-              strokeWidth=".6"
+          {/* fine grain */}
+          <filter id={ids.grain} x="0" y="0" width="100%" height="100%">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.9"
+              numOctaves="2"
+              stitchTiles="stitch"
             />
-            <path
-              d="M100 96 L100 56"
-              stroke="#fff1cf"
-              strokeOpacity=".35"
-              strokeWidth=".7"
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
+          {/* grimy smudges */}
+          <filter id={ids.dirt} x="0" y="0" width="100%" height="100%">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.025 0.045"
+              numOctaves="3"
+              seed="7"
             />
-          </motion.g>
+            <feColorMatrix
+              type="matrix"
+              values="0 0 0 0 0.62  0 0 0 0 0.56  0 0 0 0 0.48  9 0 0 0 -4.6"
+            />
+          </filter>
 
-          {/* Minute hand */}
-          <motion.g
-            animate={{ rotate: angles.minute }}
-            transition={{ duration: 0.05, ease: "linear" }}
-            style={rotateStyle}
+          <filter id={ids.glow} x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="2.2" />
+          </filter>
+          <filter
+            id={ids.needleGlow}
+            x="-20%"
+            y="-20%"
+            width="140%"
+            height="140%"
           >
-            <path
-              d="M100 105 L97.7 100 L99 31 Q100 28 101 31 L102.3 100 Z"
-              fill={`url(#${id}-gold)`}
-              stroke="#594728"
-              strokeWidth=".5"
+            <feDropShadow
+              dx="0"
+              dy="0"
+              stdDeviation="2.6"
+              floodColor={c.red}
+              floodOpacity="0.95"
             />
-            <path
-              d="M100 96 L100 34"
-              stroke="#fff0c9"
-              strokeOpacity=".45"
-              strokeWidth=".6"
+          </filter>
+          <filter id={ids.shadow} x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow
+              dx="0"
+              dy="2"
+              stdDeviation="1.8"
+              floodColor="#000"
+              floodOpacity="0.7"
             />
-          </motion.g>
+          </filter>
+          <clipPath id={ids.clip}>
+            <circle cx="100" cy="100" r="88" />
+          </clipPath>
+        </defs>
 
-          {/* Second hand */}
-          <motion.g
-            animate={{ rotate: angles.second }}
-            transition={{ duration: 0.05, ease: "linear" }}
-            style={rotateStyle}
-          >
+        {/* Bezel: brushed chrome with a knurled edge */}
+        <circle cx="100" cy="100" r="99" fill={`url(#${ids.chrome})`} />
+        {Array.from({ length: 120 }, (_, i) => (
+          <line
+            key={i}
+            x1="100"
+            y1="2.2"
+            x2="100"
+            y2="5.4"
+            stroke="#000"
+            strokeOpacity="0.45"
+            strokeWidth="0.9"
+            transform={`rotate(${i * 3} 100 100)`}
+          />
+        ))}
+        <circle
+          cx="100"
+          cy="100"
+          r="99"
+          fill="none"
+          stroke="#fff"
+          strokeOpacity="0.14"
+          strokeWidth="0.6"
+        />
+        <circle cx="100" cy="100" r="90.5" fill={c.black} />
+        <circle
+          cx="100"
+          cy="100"
+          r="90.5"
+          fill="none"
+          stroke={c.bg3}
+          strokeOpacity="0.6"
+          strokeWidth="0.7"
+        />
+
+        {/* Dial */}
+        <circle cx="100" cy="100" r="88" fill={`url(#${ids.carbon})`} />
+        <g clipPath={`url(#${ids.clip})`}>
+          <rect width="200" height="200" fill={`url(#${ids.backlight})`} />
+          <rect
+            width="200"
+            height="200"
+            filter={`url(#${ids.dirt})`}
+            opacity="0.16"
+          />
+          <rect
+            width="200"
+            height="200"
+            filter={`url(#${ids.grain})`}
+            opacity="0.2"
+            style={{ mixBlendMode: "overlay" }}
+          />
+          {/* scratches */}
+          <g stroke="#fff" strokeOpacity="0.1" strokeWidth="0.4" fill="none">
+            <path d="M 38 128 L 80 98" />
+            <path d="M 124 152 L 162 134" />
+            <path d="M 58 152 L 74 146" />
+            <path d="M 112 60 L 142 74" />
+            <path d="M 150 112 L 160 108" />
+          </g>
+          <rect width="200" height="200" fill={`url(#${ids.vignette})`} />
+        </g>
+
+        {/* Redline */}
+        <path
+          d={redline}
+          fill="none"
+          stroke={c.red}
+          strokeWidth="4"
+          strokeLinecap="butt"
+          filter={`url(#${ids.glow})`}
+          opacity="0.85"
+        />
+        <path
+          d={redline}
+          fill="none"
+          stroke={c.red}
+          strokeWidth="2.2"
+          strokeLinecap="butt"
+        />
+
+        {/* Ticks */}
+        {Array.from({ length: 60 }, (_, i) => {
+          const major = i % 5 === 0;
+          const hot = i >= 50 || i === 0;
+          return (
             <line
+              key={i}
               x1="100"
-              y1="117"
+              y1={major ? 21 : 22}
               x2="100"
-              y2="23"
-              stroke="#bd8052"
-              strokeWidth=".8"
-              strokeLinecap="round"
+              y2={major ? 31 : 26}
+              stroke={hot ? c.red : major ? c.fg : c.bg3}
+              strokeWidth={major ? 2.1 : 0.9}
+              strokeLinecap="butt"
+              transform={`rotate(${i * 6} 100 100)`}
             />
+          );
+        })}
 
-            <circle cx="100" cy="120" r="2.2" fill="#bd8052" />
+        {/* Numerals */}
+        {Array.from({ length: 12 }, (_, i) => {
+          const n = i + 1;
+          const p = polar(57, n * 30);
+          const hot = n >= 10;
+          return (
+            <text
+              key={n}
+              x={p.x}
+              y={p.y}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize="17"
+              fontWeight="800"
+              fontStyle="italic"
+              fill={hot ? c.red : c.fg}
+              style={{ fontFamily: FONT }}
+            >
+              {n}
+            </text>
+          );
+        })}
 
-            <circle cx="100" cy="25" r="2" fill="#bd8052" />
-          </motion.g>
+        {/* Caption */}
+        <text
+          x="100"
+          y="79"
+          textAnchor="middle"
+          fontSize="5.6"
+          fontWeight="700"
+          fontStyle="italic"
+          letterSpacing="1.6"
+          fill={c.gray}
+          style={{ fontFamily: FONT }}
+        >
+          {label}
+        </text>
 
-          {/* Center cap */}
-          <circle
-            cx="100"
-            cy="100"
-            r="4"
-            fill={`url(#${id}-gold)`}
-            stroke="#e6d3a4"
-            strokeWidth=".7"
+        {/* LCD date readout */}
+        {showDate && (
+          <g>
+            <rect
+              x="81"
+              y="122"
+              width="38"
+              height="14"
+              rx="2"
+              fill="#070707"
+              stroke={c.bg2}
+              strokeWidth="0.8"
+            />
+            <text
+              x="100"
+              y="129.3"
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize="9"
+              fontWeight="700"
+              fontStyle="italic"
+              letterSpacing="0.6"
+              fill={c.orange}
+              style={{ fontFamily: FONT }}
+            >
+              {dateText}
+            </text>
+          </g>
+        )}
+
+        {/* Hour hand */}
+        <motion.g style={{ rotate: hourTarget }} filter={`url(#${ids.shadow})`}>
+          {pivot}
+          <polygon points="100,50 105,104 100,112 95,104" fill={c.fg} />
+          <polygon points="100,60 101.8,98 98.2,98" fill={c.yellow} />
+        </motion.g>
+
+        {/* Minute hand */}
+        <motion.g
+          style={{ rotate: minuteTarget }}
+          filter={`url(#${ids.shadow})`}
+        >
+          {pivot}
+          <polygon points="100,22 103.6,104 100,112 96.4,104" fill={c.fg2} />
+          <polygon points="100,34 101.1,98 98.9,98" fill={c.orange} />
+        </motion.g>
+
+        {/* Second hand: the tach needle */}
+        <motion.g
+          style={{ rotate: secondRotate }}
+          filter={`url(#${ids.needleGlow})`}
+        >
+          {pivot}
+          <polygon
+            points="100,15 101.9,100 101.9,126 98.1,126 98.1,100"
+            fill={c.red}
           />
+          <rect x="98.1" y="116" width="3.8" height="10" fill={c.orange} />
+        </motion.g>
 
-          <circle cx="100" cy="100" r="1.3" fill="#f8edcf" />
-        </svg>
-      </div>
+        {/* Hub */}
+        <circle cx="100" cy="100" r="8" fill={`url(#${ids.hub})`} />
+        <circle
+          cx="100"
+          cy="100"
+          r="8"
+          fill="none"
+          stroke="#000"
+          strokeOpacity="0.6"
+          strokeWidth="0.8"
+        />
+        <circle cx="100" cy="100" r="3.6" fill={c.black} />
+        <circle cx="100" cy="100" r="1.5" fill={c.red} />
 
-      {/* Digital time */}
-      <div className="mt-4 text-center">
-        <p className="font-mono text-2xl font-light tracking-[0.12em] text-[#e8d8b5]">
-          {time}
-        </p>
-
-        <p className="mt-2 text-[10px] uppercase tracking-[0.25em] text-[#a89569]">
-          {date}
-        </p>
-      </div>
-
-      {/* Footer */}
-      <div className="mt-5 flex items-center justify-between border-t border-[#b89a5a]/15 pt-4">
-        <span className="text-[9px] uppercase tracking-[0.2em] text-[#82765e]">
-          Precision Timekeeping
-        </span>
-
-        <span className="text-[9px] tracking-widest text-[#b89a5a]">
-          SWISS DESIGN
-        </span>
-      </div>
+        {/* Glass reflection */}
+        <path
+          d="M 26 80 A 78 78 0 0 1 150 28 A 92 92 0 0 0 26 80 Z"
+          fill={`url(#${ids.glass})`}
+          pointerEvents="none"
+        />
+      </svg>
     </div>
   );
 }
