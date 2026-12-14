@@ -24,7 +24,7 @@
 
 ## 3. Time Tracking
 
-- [ ] 3.1 Implement and test duration parsing/formatting, running-clock display, and target-progress helpers; verify parsing of 0, decimal hours, and `h:mm` values, zero seconds, under one hour, hundreds of hours, over-target progress, and remaining-time calculations.
+- [x] 3.1 Implement and test duration parsing/formatting, running-clock display, and target-progress helpers; verify parsing of 0, decimal hours, and `h:mm` values, zero seconds, under one hour, hundreds of hours, over-target progress, and remaining-time calculations.
 - [ ] 3.2 Implement Zod schemas for activity name, an explicit starting total, and optional target; verify blank, duplicate-trimmed, negative, non-numeric, malformed, and seconds-bearing values fail, 0 is accepted, equivalent decimal and `h:mm` inputs normalize to the same whole-second value, and zero targets fail while positive targets pass.
 - [ ] 3.3 Implement Prisma activity queries and mutations (list, create, update, delete) with exact database uniqueness, case-insensitive backend duplicate validation, and absolute total corrections; verify exact and case-only duplicate names are rejected, an explicit starting total (including 0) persists exactly, and corrected totals persist in Neon.
 - [ ] 3.4 Implement transactional start, stop, and switch operations using database time, serialized writes, conditional updates, and the single-running-timer invariant; verify stopping a timer seeded two hours in the past adds exactly two hours and concurrent starts leave no more than one timer running.

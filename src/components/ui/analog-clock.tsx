@@ -76,25 +76,6 @@ export default function AnalogClock({ className = "" }: AnalogClockProps) {
     <div
       className={`w-full max-w-90 rounded-3xl border border-[#b89a5a]/20 bg-[#11110f] p-5 text-[#e9dfc8] shadow-2xl shadow-black/30 ${className}`}
     >
-      {/* Header */}
-      <div className="mb-5 flex items-center justify-between">
-        <div>
-          <p className="text-[10px] font-medium uppercase tracking-[0.3em] text-[#a89569]">
-            Maison Horlogère
-          </p>
-          <h2 className="mt-1 text-sm font-semibold tracking-[0.18em] text-[#e9dfc8]">
-            CLASSIQUE
-          </h2>
-        </div>
-
-        <div className="flex items-center gap-2 rounded-full border border-[#b89a5a]/20 px-3 py-1.5">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-          <span className="text-[9px] uppercase tracking-widest text-[#a89569]">
-            Live
-          </span>
-        </div>
-      </div>
-
       {/* Watch face */}
       <div className="relative mx-auto aspect-square w-full max-w-75">
         <svg
