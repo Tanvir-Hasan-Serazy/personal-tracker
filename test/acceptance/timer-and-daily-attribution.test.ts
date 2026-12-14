@@ -199,6 +199,11 @@ function buildTx(
       },
     },
     $queryRaw: async () => [{ now: new Date(state.dbNow.getTime()) }],
+    dailyLog: {
+      findUnique: async () => null,
+      findMany: async () => [],
+      upsert: async () => null,
+    },
   };
 }
 

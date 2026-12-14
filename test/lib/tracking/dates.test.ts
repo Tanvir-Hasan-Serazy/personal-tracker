@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   addDateKeyDays,
@@ -6,7 +6,10 @@ import {
   assertTimeZone,
   getDateKey,
   getMonthKey,
+  getRecentDateKeys,
+  getTodayDateKey,
   isDateKey,
+  isFutureDateKey,
   splitSecondsByLocalDay,
 } from "@/lib/tracking/dates";
 
@@ -36,6 +39,80 @@ describe("calendar date helpers", () => {
     expect(isDateKey("2026-02-29")).toBe(false);
     expect(isDateKey("2026-12-14")).toBe(true);
     expect(() => assertTimeZone("Not/A-Timezone")).toThrow();
+  });
+});
+
+describe("daily-log date helpers", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
+  });
+
+  it("derives today's date key across non-UTC midnight crossings", () => {
+    // 2026-12-02T18:30:00Z is already 2026-12-03 00:30 in Asia/Dhaka (+06:00).
+    const instant = new Date("2026-12-02T18:30:00.000Z");
+
+    expect(getTodayDateKey(instant, "UTC")).toBe("2026-12-02");
+    expect(getTodayDateKey(instant, "Asia/Dhaka")).toBe("2026-12-03");
+    expect(getTodayDateKey(instant, "America/New_York")).toBe("2026-12-02");
+
+    vi.useFakeTimers();
+    vi.setSystemTime(instant);
+    vi.stubEnv("APP_TIMEZONE", "Asia/Dhaka");
+    expect(getTodayDateKey()).toBe("2026-12-03");
+  });
+
+  it("builds the recent seven date keys in reverse chronological order across month and year boundaries", () => {
+    expect(getRecentDateKeys("2026-03-03")).toEqual([
+      "2026-03-03",
+      "2026-03-02",
+      "2026-03-01",
+      "2026-02-28",
+      "2026-02-27",
+      "2026-02-26",
+      "2026-02-25",
+    ]);
+
+    expect(getRecentDateKeys("2027-01-02")).toEqual([
+      "2027-01-02",
+      "2027-01-01",
+      "2026-12-31",
+      "2026-12-30",
+      "2026-12-29",
+      "2026-12-28",
+      "2026-12-27",
+    ]);
+  });
+
+  it("derives recent seven date keys using APP_TIMEZONE across a non-UTC midnight and month boundary", () => {
+    // 2026-11-30T19:15:00Z is 2026-12-01 01:15 in Asia/Dhaka (+06:00).
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-30T19:15:00.000Z"));
+    vi.stubEnv("APP_TIMEZONE", "Asia/Dhaka");
+
+    expect(getRecentDateKeys()).toEqual([
+      "2026-12-01",
+      "2026-11-30",
+      "2026-11-29",
+      "2026-11-28",
+      "2026-11-27",
+      "2026-11-26",
+      "2026-11-25",
+    ]);
+  });
+
+  it("checks future dates against today in the configured timezone", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-02T18:30:00.000Z"));
+    vi.stubEnv("APP_TIMEZONE", "Asia/Dhaka");
+
+    // In Asia/Dhaka today is 2026-12-03, even though UTC is 2026-12-02.
+    expect(isFutureDateKey("2026-12-02")).toBe(false);
+    expect(isFutureDateKey("2026-12-03")).toBe(false);
+    expect(isFutureDateKey("2026-12-04")).toBe(true);
+    expect(isFutureDateKey("2026-12-03", "2026-12-02")).toBe(true);
+    expect(isFutureDateKey("2026-03-01", "2026-02-28")).toBe(true);
+    expect(() => isFutureDateKey("2026-02-29", "2026-03-01")).toThrow();
   });
 });
 

@@ -38,12 +38,12 @@
 
 ## 4. Daily Log
 
-- [ ] 4.1 Implement timezone-aware date helpers for today's date, recent seven date keys, and future-date checks; verify tests cover a non-UTC midnight crossing and a month boundary.
-- [ ] 4.2 Implement and test Zod schemas for calories, body parts, and dates; verify 0, 2,150, and 100,000 are accepted, invalid calorie values and future dates are rejected, and body-part selections are deduplicated.
-- [ ] 4.3 Implement Prisma daily-log queries and date-keyed upsert; verify saving one date twice leaves one row with the latest values and a missing date loads as empty.
-- [ ] 4.4 Implement the authenticated daily-log Server Action with validation, upsert, and revalidation; verify anonymous saves are rejected and a valid save refreshes the displayed entry.
-- [ ] 4.5 Build the date-driven daily check-in (`/?date=YYYY-MM-DD`), calorie input, body-part checkbox chips, save button, and seven-day history with unlogged states; verify date selection, create/update, no-body-part save, and history rendering.
-- [ ] 4.6 Run daily-log acceptance scenarios (today save, same-date edit, past-date load, multiple body parts, duplicate prevention, future-date rejection, reverse chronological history); verify persisted rows match displayed values.
+- [x] 4.1 Implement timezone-aware date helpers for today's date, recent seven date keys, and future-date checks; verify tests cover a non-UTC midnight crossing and a month boundary.
+- [x] 4.2 Implement and test Zod schemas for calories, body parts, and dates; verify 0, 2,150, and 100,000 are accepted, invalid calorie values and future dates are rejected, and body-part selections are deduplicated.
+- [x] 4.3 Implement Prisma daily-log queries and date-keyed upsert; verify saving one date twice leaves one row with the latest values and a missing date loads as empty.
+- [x] 4.4 Implement the authenticated daily-log Server Action with validation, upsert, and revalidation; verify anonymous saves are rejected and a valid save refreshes the displayed entry.
+- [x] 4.5 Build the date-driven daily check-in (`/?date=YYYY-MM-DD`), calorie input, body-part checkbox chips, save button, and seven-day history with unlogged states; verify date selection, create/update, no-body-part save, and history rendering.
+- [x] 4.6 Run daily-log acceptance scenarios (today save, same-date edit, past-date load, multiple body parts, duplicate prevention, future-date rejection, reverse chronological history); verify persisted rows match displayed values.
 
 ## 5. Activity Streaks
 

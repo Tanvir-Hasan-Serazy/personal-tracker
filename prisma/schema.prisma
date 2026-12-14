@@ -16,6 +16,7 @@ enum BodyPart {
     SHOULDERS
     ARMS
     CORE
+    GLUTES
     CARDIO
     UPPER
     LOWER

@@ -91,6 +91,43 @@ export function addDateKeyDays(dateKey: string, days: number): string {
   return dateKeyFromUtcDate(date);
 }
 
+export function getTodayDateKey(
+  now: Date | string | number = new Date(),
+  timeZone: string = getAppTimeZone(),
+): string {
+  return getDateKey(now, timeZone);
+}
+
+export function getRecentDateKeys(
+  todayKey: string = getTodayDateKey(),
+  count = 7,
+): string[] {
+  if (!isDateKey(todayKey)) {
+    throw new Error(`Invalid calendar date: ${todayKey}`);
+  }
+  if (!Number.isInteger(count) || count < 1) {
+    throw new Error("Count must be a positive integer.");
+  }
+
+  return Array.from({ length: count }, (_, offset) =>
+    addDateKeyDays(todayKey, -offset),
+  );
+}
+
+export function isFutureDateKey(
+  dateKey: string,
+  todayKey: string = getTodayDateKey(),
+): boolean {
+  if (!isDateKey(dateKey)) {
+    throw new Error(`Invalid calendar date: ${dateKey}`);
+  }
+  if (!isDateKey(todayKey)) {
+    throw new Error(`Invalid calendar date: ${todayKey}`);
+  }
+
+  return dateKey > todayKey;
+}
+
 export function getMonthKey(dateKey: string): string {
   if (!isDateKey(dateKey)) {
     throw new Error(`Invalid calendar date: ${dateKey}`);

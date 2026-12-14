@@ -18,6 +18,7 @@ export const BodyPart = {
   SHOULDERS: 'SHOULDERS',
   ARMS: 'ARMS',
   CORE: 'CORE',
+  GLUTES: 'GLUTES',
   CARDIO: 'CARDIO',
   UPPER: 'UPPER',
   LOWER: 'LOWER',

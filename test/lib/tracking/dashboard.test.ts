@@ -1,12 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { listActivities } = vi.hoisted(() => ({
-  listActivities: vi.fn(),
-}));
+const { listActivities, getDailyLogByDate, listDailyLogsByDateKeys } =
+  vi.hoisted(() => ({
+    listActivities: vi.fn(),
+    getDailyLogByDate: vi.fn(),
+    listDailyLogsByDateKeys: vi.fn(),
+  }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/tracking/activities", () => ({
   listActivities,
+}));
+vi.mock("@/lib/tracking/daily-logs", () => ({
+  getDailyLogByDate,
+  listDailyLogsByDateKeys,
 }));
 
 import { getTrackerSnapshot } from "@/lib/tracking/dashboard";
@@ -17,6 +24,8 @@ describe("getTrackerSnapshot", () => {
     vi.setSystemTime(new Date("2026-12-14T13:30:00.000Z"));
     vi.stubEnv("APP_TIMEZONE", "UTC");
     listActivities.mockReset();
+    getDailyLogByDate.mockReset().mockResolvedValue(null);
+    listDailyLogsByDateKeys.mockReset().mockResolvedValue([]);
   });
 
   afterEach(() => {
@@ -24,7 +33,7 @@ describe("getTrackerSnapshot", () => {
     vi.unstubAllEnvs();
   });
 
-  it("maps persisted timer start times, server timestamp, and streaks", async () => {
+  it("maps persisted timer start times, server timestamp, streaks, and daily logs", async () => {
     listActivities.mockResolvedValue([
       {
         id: "activity-1",
@@ -38,6 +47,14 @@ describe("getTrackerSnapshot", () => {
         ],
       },
     ]);
+    listDailyLogsByDateKeys.mockResolvedValue([
+      { dateKey: "2026-12-14", calories: 2150, bodyParts: ["Legs", "Core"] },
+    ]);
+    getDailyLogByDate.mockResolvedValue({
+      dateKey: "2026-12-14",
+      calories: 2150,
+      bodyParts: ["Legs", "Core"],
+    });
 
     const snapshot = await getTrackerSnapshot();
 
@@ -45,6 +62,26 @@ describe("getTrackerSnapshot", () => {
     expect(snapshot.todayKey).toBe("2026-12-14");
     expect(snapshot.currentMonthKey).toBe("2026-12");
     expect(snapshot.timeZone).toBe("UTC");
+    expect(snapshot.selectedDateKey).toBe("2026-12-14");
+    expect(snapshot.selectedDateError).toBe("");
+    expect(snapshot.selectedDailyLog).toEqual({
+      dateKey: "2026-12-14",
+      calories: 2150,
+      bodyParts: ["Legs", "Core"],
+    });
+    expect(snapshot.recentDailyLogs).toHaveLength(7);
+    expect(snapshot.recentDailyLogs[0]).toEqual({
+      dateKey: "2026-12-14",
+      entry: {
+        dateKey: "2026-12-14",
+        calories: 2150,
+        bodyParts: ["Legs", "Core"],
+      },
+    });
+    expect(snapshot.recentDailyLogs[1]).toEqual({
+      dateKey: "2026-12-13",
+      entry: null,
+    });
     expect(snapshot.trackedActivities).toEqual([
       {
         id: "activity-1",
@@ -61,5 +98,27 @@ describe("getTrackerSnapshot", () => {
     expect(snapshot.trackedActivities[0].days).not.toContainEqual(
       expect.objectContaining({ dateKey: "2026-12-14" }),
     );
+  });
+
+  it("loads a valid past date and rejects future date query params", async () => {
+    listActivities.mockResolvedValue([]);
+    getDailyLogByDate.mockResolvedValue({
+      dateKey: "2026-12-10",
+      calories: 1950,
+      bodyParts: ["Back"],
+    });
+
+    const pastSnapshot = await getTrackerSnapshot("2026-12-10");
+    expect(pastSnapshot.selectedDateKey).toBe("2026-12-10");
+    expect(pastSnapshot.selectedDateError).toBe("");
+    expect(getDailyLogByDate).toHaveBeenCalledWith("2026-12-10");
+
+    getDailyLogByDate.mockResolvedValue(null);
+    const futureSnapshot = await getTrackerSnapshot("2026-12-15");
+    expect(futureSnapshot.selectedDateKey).toBe("2026-12-14");
+    expect(futureSnapshot.selectedDateError).toBe(
+      "Future dates cannot be logged.",
+    );
+    expect(getDailyLogByDate).toHaveBeenCalledWith("2026-12-14");
   });
 });

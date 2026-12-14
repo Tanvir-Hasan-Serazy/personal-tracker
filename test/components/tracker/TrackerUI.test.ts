@@ -19,8 +19,14 @@ vi.mock("@/app/actions/tracking", () => ({
   stopTimerAction: vi.fn(),
 }));
 
+vi.mock("@/app/actions/daily-log", () => ({
+  saveDailyLogAction: vi.fn(),
+}));
+
 import { Timer } from "@/components/landing/TimerClock";
 import { ActivityCard } from "@/components/tracker/ActivityCard";
+import { DailyCheckIn } from "@/components/tracker/DailyCheckIn";
+import { RecentCheckIns } from "@/components/tracker/RecentCheckIns";
 import { TrackerClock } from "@/components/tracker/TrackerClock";
 import { TrackerDashboard } from "@/components/tracker/TrackerDashboard";
 import { parseDurationToSeconds } from "@/lib/tracking/duration";
@@ -155,12 +161,79 @@ describe("TrackerDashboard", () => {
         todayKey: "2026-12-14",
         currentMonthKey: "2026-12",
         timeZone: "UTC",
+        selectedDateKey: "2026-12-14",
+        selectedDateError: "",
+        selectedDailyLog: null,
+        recentDailyLogs: [
+          { dateKey: "2026-12-14", entry: null },
+          { dateKey: "2026-12-13", entry: null },
+          { dateKey: "2026-12-12", entry: null },
+          { dateKey: "2026-12-11", entry: null },
+          { dateKey: "2026-12-10", entry: null },
+          { dateKey: "2026-12-09", entry: null },
+          { dateKey: "2026-12-08", entry: null },
+        ],
       }),
     );
 
     expect(html).toContain("No activities yet");
     expect(html).toContain("Add your first activity to start tracking time.");
     expect(html).toContain("Add activity");
+  });
+});
+
+describe("DailyCheckIn and RecentCheckIns", () => {
+  it("renders date selector, populated entry, body-part chips, and seven-day history with unlogged states", () => {
+    const checkInHtml = renderToStaticMarkup(
+      React.createElement(DailyCheckIn, {
+        selectedDateKey: "2026-12-12",
+        todayKey: "2026-12-14",
+        selectedDateError: "",
+        entry: {
+          dateKey: "2026-12-12",
+          calories: 2150,
+          bodyParts: ["Legs", "Back", "Core"],
+        },
+      }),
+    );
+
+    expect(checkInHtml).toContain('name="date"');
+    expect(checkInHtml).toContain('value="2026-12-12"');
+    expect(checkInHtml).toContain('max="2026-12-14"');
+    expect(checkInHtml).toContain('value="2150"');
+    expect(checkInHtml).toContain("Glutes");
+    expect(checkInHtml).toContain("Save check-in");
+
+    const historyHtml = renderToStaticMarkup(
+      React.createElement(RecentCheckIns, {
+        selectedDateKey: "2026-12-12",
+        todayKey: "2026-12-14",
+        recentDailyLogs: [
+          {
+            dateKey: "2026-12-14",
+            entry: { dateKey: "2026-12-14", calories: 2200, bodyParts: [] },
+          },
+          { dateKey: "2026-12-13", entry: null },
+          {
+            dateKey: "2026-12-12",
+            entry: {
+              dateKey: "2026-12-12",
+              calories: 2150,
+              bodyParts: ["Legs", "Back", "Core"],
+            },
+          },
+        ],
+      }),
+    );
+
+    expect(historyHtml).toContain("2,200 kcal");
+    expect(historyHtml).toContain("No body parts logged");
+    expect(historyHtml).toContain("Unlogged");
+    expect(historyHtml).toContain('href="/?date=2026-12-12"');
+    expect(historyHtml).toContain('aria-current="date"');
+    expect(historyHtml.indexOf("2026-12-14")).toBeLessThan(
+      historyHtml.indexOf("2026-12-12"),
+    );
   });
 });
 

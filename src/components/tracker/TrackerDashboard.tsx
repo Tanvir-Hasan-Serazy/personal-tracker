@@ -6,9 +6,6 @@ import {
   Activity,
   ArrowUpRight,
   CalendarDays,
-  Check,
-  ChevronLeft,
-  ChevronRight,
   Clock3,
   Plus,
   X,
@@ -23,6 +20,10 @@ import {
 } from "@/app/actions/tracking";
 import { Timer } from "@/components/landing/TimerClock";
 import { ActivityCard } from "@/components/tracker/ActivityCard";
+import { DailyCheckIn } from "@/components/tracker/DailyCheckIn";
+import { RecentCheckIns } from "@/components/tracker/RecentCheckIns";
+import type { DailyLogEntry } from "@/lib/tracking/daily-logs";
+import type { RecentDailyLogItem } from "@/lib/tracking/dashboard";
 import { formatDateKeyLabel } from "@/lib/tracking/dates";
 import type { TrackedActivity } from "@/lib/tracking/types";
 
@@ -36,17 +37,11 @@ type TrackerDashboardProps = {
   todayKey: string;
   currentMonthKey: string;
   timeZone: string;
+  selectedDateKey: string;
+  selectedDateError: string;
+  selectedDailyLog: DailyLogEntry | null;
+  recentDailyLogs: RecentDailyLogItem[];
 };
-
-const week = [
-  { day: "Mon", date: 7, calories: 2140, training: "Upper body" },
-  { day: "Tue", date: 8, calories: 1980, training: "Walk" },
-  { day: "Wed", date: 9, calories: 2260, training: "Lower body" },
-  { day: "Thu", date: 10, calories: 2050, training: "Mobility" },
-  { day: "Fri", date: 11, calories: 2190, training: "Upper body" },
-  { day: "Sat", date: 12, calories: 2340, training: "Long walk" },
-  { day: "Sun", date: 13, calories: 0, training: "Today" },
-];
 
 function formatSecondsForInput(seconds: number) {
   const hours = Math.floor(seconds / 3600);
@@ -62,6 +57,10 @@ export function TrackerDashboard({
   todayKey,
   currentMonthKey,
   timeZone,
+  selectedDateKey,
+  selectedDateError,
+  selectedDailyLog,
+  recentDailyLogs,
 }: TrackerDashboardProps) {
   const runningActivity =
     trackedActivities.find((activity) => activity.timerStartedAt !== null) ??
@@ -85,11 +84,6 @@ export function TrackerDashboard({
   const [activityPending, setActivityPending] = useState<
     "create" | "update" | "delete" | null
   >(null);
-
-  const [calories, setCalories] = useState("");
-  const [training, setTraining] = useState("");
-  const [saved, setSaved] = useState(false);
-  const [selectedDay, setSelectedDay] = useState(6);
 
   const [, startTransition] = useTransition();
   const selectedActivity =
@@ -236,15 +230,10 @@ export function TrackerDashboard({
     });
   }
 
-  function saveCheckin() {
-    setSaved(true);
-    window.setTimeout(() => setSaved(false), 2200);
-  }
-
   return (
     <main
       id="main-content"
-      className="mx-auto w-full max-w-341.5 flex justify-between gap-4 px-4 py-6 lg:py-9"
+      className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:items-start lg:px-8 lg:py-9"
     >
       <div className="space-y-5">
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -436,121 +425,18 @@ export function TrackerDashboard({
           </div>
         </section>
 
-        <section
-          aria-labelledby="checkin-heading"
-          className="rounded-xl border border-border bg-card p-5 sm:p-6"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h2 id="checkin-heading" className="text-lg font-semibold">
-                Daily check-in
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                A small note on how you showed up.
-              </p>
-            </div>
-            <span className="rounded-md bg-secondary px-2.5 py-1 text-xs text-secondary-foreground">
-              Dec 13
-            </span>
-          </div>
-          <div className="mt-5">
-            <label
-              htmlFor="calories"
-              className="mb-2 block text-sm font-medium"
-            >
-              Calories <span className="text-muted-foreground">(kcal)</span>
-            </label>
-            <input
-              id="calories"
-              inputMode="numeric"
-              value={calories}
-              onChange={(event) => setCalories(event.target.value)}
-              placeholder="e.g. 2,100"
-              className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
-            />
-          </div>
-          <div className="mt-4">
-            <label
-              htmlFor="training"
-              className="mb-2 block text-sm font-medium"
-            >
-              Body parts trained
-            </label>
-            <input
-              id="training"
-              value={training}
-              onChange={(event) => setTraining(event.target.value)}
-              placeholder="e.g. Upper body, legs…"
-              className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
-            />
-          </div>
-          <button
-            type="button"
-            onClick={saveCheckin}
-            className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-border bg-secondary px-4 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <Check size={17} /> {saved ? "Check-in saved" : "Save check-in"}
-          </button>
-        </section>
+        <DailyCheckIn
+          selectedDateKey={selectedDateKey}
+          todayKey={todayKey}
+          selectedDateError={selectedDateError}
+          entry={selectedDailyLog}
+        />
 
-        <section
-          aria-labelledby="history-heading"
-          className="rounded-xl border border-border bg-card p-5 sm:p-6"
-        >
-          <div className="mb-5 flex items-center justify-between gap-4">
-            <div>
-              <h2 id="history-heading" className="text-lg font-semibold">
-                Recent check-ins
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Select a day to review your week.
-              </p>
-            </div>
-            <div className="flex gap-1">
-              <button
-                aria-label="Previous week"
-                className="grid size-10 place-items-center rounded-md border border-border text-muted-foreground hover:bg-accent hover:text-foreground"
-              >
-                <ChevronLeft size={18} />
-              </button>
-              <button
-                aria-label="Next week"
-                className="grid size-10 place-items-center rounded-md border border-border text-muted-foreground hover:bg-accent hover:text-foreground"
-              >
-                <ChevronRight size={18} />
-              </button>
-            </div>
-          </div>
-          <div className="grid grid-cols-7 gap-2">
-            {week.map((entry, index) => (
-              <button
-                key={entry.day}
-                onClick={() => setSelectedDay(index)}
-                aria-pressed={selectedDay === index}
-                className={`min-h-24 rounded-lg border p-2 text-left transition-colors sm:p-3 ${selectedDay === index ? "border-primary bg-primary/10" : "border-border hover:bg-accent"}`}
-              >
-                <span className="block text-xs text-muted-foreground">
-                  {entry.day}
-                </span>
-                <span className="mt-1 block text-lg font-semibold tabular-nums">
-                  {entry.date}
-                </span>
-                <span className="mt-2 hidden truncate text-xs text-muted-foreground sm:block">
-                  {entry.calories ? `${entry.calories} kcal` : entry.training}
-                </span>
-                <span
-                  className={`mt-2 block size-1.5 rounded-full ${entry.calories ? "bg-chart-2" : "bg-muted-foreground/50"}`}
-                />
-              </button>
-            ))}
-          </div>
-          <p className="mt-4 text-xs text-muted-foreground">
-            Selected: {week[selectedDay].day}, Dec {week[selectedDay].date} ·{" "}
-            {week[selectedDay].calories
-              ? `${week[selectedDay].calories} kcal · ${week[selectedDay].training}`
-              : "No check-in yet"}
-          </p>
-        </section>
+        <RecentCheckIns
+          recentDailyLogs={recentDailyLogs}
+          selectedDateKey={selectedDateKey}
+          todayKey={todayKey}
+        />
       </div>
 
       {activityModal && (

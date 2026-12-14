@@ -20,24 +20,11 @@ import {
   createActivitySchema,
   updateActivitySchema,
 } from "@/lib/schema/activity";
+import {
+  type ActionResult,
+  validationErrors,
+} from "@/lib/schema/action-result";
 import { requireSession } from "@/lib/auth/session";
-
-type ActionResult =
-  | { success: true }
-  | { error: string; fieldErrors?: Record<string, string[]> };
-
-function validationErrors(
-  issues: Array<{ path: PropertyKey[]; message: string }>,
-): Record<string, string[]> {
-  const errors: Record<string, string[]> = {};
-
-  for (const issue of issues) {
-    const field = issue.path[0]?.toString() ?? "_form";
-    (errors[field] ??= []).push(issue.message);
-  }
-
-  return errors;
-}
 
 function revalidateTrackingRoutes() {
   revalidatePath("/");
