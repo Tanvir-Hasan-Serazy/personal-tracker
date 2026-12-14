@@ -25,7 +25,7 @@ export function SignUpForm() {
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <div className="space-y-2">
-        <label htmlFor="name" className="text-sm font-medium text-[#d9dcd2]">
+        <label htmlFor="name" className="text-sm font-medium text-foreground">
           Name
         </label>
         <Input
@@ -36,12 +36,12 @@ export function SignUpForm() {
           maxLength={80}
           placeholder="Your name"
           required
-          className="h-12 rounded-xl border-white/11 bg-[#10130f] px-4 text-[#f2f3eb] placeholder:text-[#656b60] focus-visible:border-[#cbd980] focus-visible:ring-[#cbd980]/25"
+          className="h-12 rounded-lg border-border bg-background px-4 text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/25"
         />
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="email" className="text-sm font-medium text-[#d9dcd2]">
+        <label htmlFor="email" className="text-sm font-medium text-foreground">
           Email address
         </label>
         <Input
@@ -52,14 +52,14 @@ export function SignUpForm() {
           inputMode="email"
           placeholder="you@example.com"
           required
-          className="h-12 rounded-xl border-white/11 bg-[#10130f] px-4 text-[#f2f3eb] placeholder:text-[#656b60] focus-visible:border-[#cbd980] focus-visible:ring-[#cbd980]/25"
+          className="h-12 rounded-lg border-border bg-background px-4 text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/25"
         />
       </div>
 
       <div className="space-y-2">
         <label
           htmlFor="password"
-          className="text-sm font-medium text-[#d9dcd2]"
+          className="text-sm font-medium text-foreground"
         >
           Password
         </label>
@@ -72,14 +72,14 @@ export function SignUpForm() {
             minLength={8}
             placeholder="At least 8 characters"
             required
-            className="h-12 rounded-xl border-white/11 bg-[#10130f] px-4 pr-12 text-[#f2f3eb] placeholder:text-[#656b60] focus-visible:border-[#cbd980] focus-visible:ring-[#cbd980]/25"
+            className="h-12 rounded-lg border-border bg-background px-4 pr-12 text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/25"
           />
           <button
             type="button"
             aria-label={showPassword ? "Hide password" : "Show password"}
             aria-pressed={showPassword}
             onClick={() => setShowPassword((shown) => !shown)}
-            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-[#858b7f] transition-colors hover:text-[#f2f3eb] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#d6e78b]"
+            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring"
           >
             {showPassword ? (
               <EyeOff aria-hidden="true" size={17} />
@@ -92,10 +92,10 @@ export function SignUpForm() {
         {state?.error && (
           <Alert
             variant="destructive"
-            className="border-red-400/25 bg-red-400/[0.07] text-red-100 mt-4"
+            className="mt-4 border-destructive/25 bg-destructive/10 text-destructive"
           >
             <AlertTitle>Setup couldn’t be completed</AlertTitle>
-            <AlertDescription className="text-red-100/75">
+            <AlertDescription className="text-destructive/80">
               The owner account could not be created. Check your details or try
               again.
             </AlertDescription>
@@ -106,7 +106,7 @@ export function SignUpForm() {
       <Button
         type="submit"
         disabled={isPending}
-        className="mt-2 h-12 w-full rounded-xl bg-[#d6e78b] text-sm font-semibold text-[#20251a] shadow-[0_8px_22px_rgba(194,215,113,0.12)] hover:bg-[#e2ef9c] focus-visible:ring-[#d6e78b]/40"
+        className="mt-2 h-12 w-full rounded-lg bg-primary text-sm font-semibold text-primary-foreground shadow-[0_8px_22px_rgba(215,153,33,0.14)] hover:bg-primary/90 focus-visible:ring-primary/40"
       >
         {isPending ? (
           <>

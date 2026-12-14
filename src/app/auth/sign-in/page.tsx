@@ -1,14 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import Link from "next/link";
-import {
-  Activity,
-  ArrowUpRight,
-  CalendarDays,
-  Clock3,
-  LockKeyhole,
-} from "lucide-react";
+import { Activity, CalendarDays, Clock3, LockKeyhole } from "lucide-react";
 
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { prisma } from "@/lib/prisma";
@@ -32,29 +25,40 @@ async function SignInGate() {
 
 function SignInExperience({ setupAvailable }: { setupAvailable: boolean }) {
   return (
-    <main className="relative flex flex-1 items-center justify-center overflow-hidden bg-[#11140f] px-5 py-8 text-[#f2f3eb] sm:px-8">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.16] bg-[linear-gradient(rgba(225,232,207,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(225,232,207,0.07)_1px,transparent_1px)] bg-size-[64px_64px] mask-[radial-gradient(ellipse_at_center,black,transparent_75%)]"
-      />
-      <div className="relative grid w-full max-w-6xl overflow-hidden rounded-[28px] border border-white/9 bg-[#171b16] shadow-[0_32px_100px_rgba(0,0,0,0.42)] lg:min-h-162.5 lg:grid-cols-[1.05fr_0.95fr]">
-        <section className="flex flex-col justify-between border-b border-white/8 p-7 sm:p-10 lg:border-b-0 lg:border-r lg:p-14">
+    <main className="flex flex-1 items-center justify-center bg-background px-5 py-8 text-foreground sm:px-8">
+      <div className="grid w-full max-w-6xl overflow-hidden rounded-3xl border border-border bg-card shadow-[0_24px_70px_rgba(29,32,33,0.28)] lg:min-h-162.5 lg:grid-cols-[1.05fr_0.95fr]">
+        <section className="flex flex-col justify-between border-b border-border bg-sidebar p-7 text-sidebar-foreground sm:p-10 lg:border-r lg:border-b-0 lg:p-14">
           <div className="py-12 lg:py-0">
-            <h1 className="max-w-lg text-4xl font-medium leading-[1.08] tracking-[-0.045em] text-[#f2f3eb] sm:text-5xl">
+            <div className="mb-7 flex size-12 items-center justify-center rounded-xl border border-sidebar-border bg-sidebar-accent text-primary">
+              <Activity aria-hidden="true" size={22} strokeWidth={1.8} />
+            </div>
+            <h1 className="max-w-lg text-4xl font-medium leading-[1.08] tracking-[-0.045em] text-foreground sm:text-5xl">
               Make room for the work that matters.
             </h1>
-            <p className="mt-5 max-w-md text-base leading-7 text-[#a5aa9d]">
+            <p className="mt-5 max-w-md text-base leading-7 text-muted-foreground">
               A quieter place to build momentum, one focused day at a time.
             </p>
 
-            <div className="mt-10 max-w-md divide-y divide-white/8 border-y border-white/8">
+            <div className="mt-10 max-w-md divide-y divide-sidebar-border border-y border-sidebar-border">
               <FeatureRow
-                icon={<Clock3 aria-hidden="true" size={17} />}
+                icon={
+                  <Clock3
+                    aria-hidden="true"
+                    size={17}
+                    className="text-primary"
+                  />
+                }
                 title="Time, carried forward"
                 detail="Keep a running record of what you practice."
               />
               <FeatureRow
-                icon={<CalendarDays aria-hidden="true" size={17} />}
+                icon={
+                  <CalendarDays
+                    aria-hidden="true"
+                    size={17}
+                    className="text-primary"
+                  />
+                }
                 title="Days, made visible"
                 detail="See the small commitments add up."
               />
@@ -62,23 +66,23 @@ function SignInExperience({ setupAvailable }: { setupAvailable: boolean }) {
           </div>
         </section>
 
-        <section className="flex items-center justify-center p-6 sm:p-10 lg:p-14">
+        <section className="flex items-center justify-center bg-card p-6 sm:p-10 lg:p-14">
           <div className="w-full max-w-97.5">
             <div className="mb-9">
-              <h2 className="text-3xl font-medium tracking-[-0.035em] text-[#f2f3eb]">
+              <h2 className="text-3xl font-medium tracking-[-0.035em] text-card-foreground">
                 Welcome back
               </h2>
-              <p className="mt-2 text-sm leading-6 text-[#969c90]">
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 Sign in to pick up where you left off.
               </p>
             </div>
 
             <SignInForm setupAvailable={setupAvailable} />
 
-            <div className="mt-8 flex items-start gap-3 border-t border-white/8 pt-5 text-xs leading-5 text-[#7f8579]">
+            <div className="mt-8 flex items-start gap-3 border-t border-border pt-5 text-xs leading-5 text-muted-foreground">
               <LockKeyhole
                 aria-hidden="true"
-                className="mt-0.5 shrink-0 text-[#a8b66b]"
+                className="mt-0.5 shrink-0 text-primary"
                 size={15}
               />
               <p>
@@ -105,10 +109,10 @@ function FeatureRow({
 }) {
   return (
     <div className="flex items-center gap-4 py-4">
-      <span className="text-[#c8d778]">{icon}</span>
+      <span className="text-chart-2">{icon}</span>
       <div>
-        <p className="text-sm font-medium text-[#e3e5dc]">{title}</p>
-        <p className="mt-0.5 text-xs text-[#848a7e]">{detail}</p>
+        <p className="text-sm font-medium text-foreground">{title}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">{detail}</p>
       </div>
     </div>
   );
@@ -116,7 +120,7 @@ function FeatureRow({
 
 function SignInFallback() {
   return (
-    <main className="flex flex-1 items-center justify-center bg-[#11140f] px-6 text-[#a5aa9d]">
+    <main className="flex flex-1 items-center justify-center bg-background px-6 text-muted-foreground">
       <span className="text-sm">Opening your private workspace…</span>
     </main>
   );

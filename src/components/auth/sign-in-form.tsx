@@ -38,10 +38,7 @@ export function SignInForm({
       )}
 
       <div className="space-y-2">
-        <label
-          htmlFor="email"
-          className="text-sm font-medium text-[#d9dcd2]"
-        >
+        <label htmlFor="email" className="text-sm font-medium text-foreground">
           Email address
         </label>
         <Input
@@ -52,7 +49,7 @@ export function SignInForm({
           inputMode="email"
           placeholder="you@example.com"
           required
-          className="h-12 rounded-xl border-white/[0.11] bg-[#10130f] px-4 text-[#f2f3eb] placeholder:text-[#656b60] focus-visible:border-[#cbd980] focus-visible:ring-[#cbd980]/25"
+          className="h-12 rounded-lg border-border bg-background px-4 text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/25"
         />
       </div>
 
@@ -60,13 +57,13 @@ export function SignInForm({
         <div className="flex items-center justify-between gap-3">
           <label
             htmlFor="password"
-            className="text-sm font-medium text-[#d9dcd2]"
+            className="text-sm font-medium text-foreground"
           >
             Password
           </label>
           <Link
             href="/auth/forgot-password"
-            className="rounded-sm text-xs text-[#bac779] underline-offset-4 hover:text-[#e0e99f] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d6e78b]"
+            className="rounded-sm text-xs text-primary underline-offset-4 hover:text-accent-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
             Forgot password?
           </Link>
@@ -79,14 +76,14 @@ export function SignInForm({
             autoComplete="current-password"
             placeholder="Enter your password"
             required
-            className="h-12 rounded-xl border-white/[0.11] bg-[#10130f] px-4 pr-12 text-[#f2f3eb] placeholder:text-[#656b60] focus-visible:border-[#cbd980] focus-visible:ring-[#cbd980]/25"
+            className="h-12 rounded-lg border-border bg-background px-4 pr-12 text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/25"
           />
           <button
             type="button"
             aria-label={showPassword ? "Hide password" : "Show password"}
             aria-pressed={showPassword}
             onClick={() => setShowPassword((shown) => !shown)}
-            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-[#858b7f] transition-colors hover:text-[#f2f3eb] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#d6e78b]"
+            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ring"
           >
             {showPassword ? (
               <EyeOff aria-hidden="true" size={17} />
@@ -100,7 +97,7 @@ export function SignInForm({
       <Button
         type="submit"
         disabled={isPending}
-        className="mt-2 h-12 w-full rounded-xl bg-[#d6e78b] text-sm font-semibold text-[#20251a] shadow-[0_8px_22px_rgba(194,215,113,0.12)] hover:bg-[#e2ef9c] focus-visible:ring-[#d6e78b]/40"
+        className="mt-2 h-12 w-full rounded-lg bg-primary text-sm font-semibold text-primary-foreground shadow-[0_8px_22px_rgba(215,153,33,0.14)] hover:bg-primary/90 focus-visible:ring-primary/40"
       >
         {isPending ? (
           <>
@@ -115,11 +112,11 @@ export function SignInForm({
         )}
       </Button>
       {setupAvailable && (
-        <p className="text-center text-sm text-[#969c90]">
+        <p className="text-center text-sm text-muted-foreground">
           Setting up your tracker?{" "}
           <Link
             href="/auth/sign-up"
-            className="rounded-sm font-medium text-[#cbd980] underline-offset-4 hover:text-[#e0e99f] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d6e78b]"
+            className="rounded-sm font-medium text-primary underline-offset-4 hover:text-accent-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
             Create the owner account
           </Link>
