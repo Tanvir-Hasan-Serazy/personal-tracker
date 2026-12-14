@@ -20,7 +20,7 @@ const durationInputSchema = z
   .transform((value) => parseDurationToSeconds(value));
 
 const optionalTargetInputSchema = z.preprocess(
-  (value) => (value === "" ? undefined : value),
+  (value) => (value === "" || value === null ? undefined : value),
   durationInputSchema
     .optional()
     .refine(
@@ -33,6 +33,8 @@ export const activityNameSchema = z
   .string()
   .trim()
   .min(1, "Activity name is required.");
+
+export const activityIdSchema = z.string().uuid("Invalid activity ID.");
 
 export const createActivitySchema = z.object({
   name: activityNameSchema,

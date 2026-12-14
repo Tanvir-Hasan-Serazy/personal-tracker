@@ -57,6 +57,13 @@ describe("createActivitySchema", () => {
         target: "",
       }).target,
     ).toBeUndefined();
+    expect(
+      createActivitySchema.parse({
+        name: "Reading",
+        startingTotal: "0",
+        target: null,
+      }).target,
+    ).toBeUndefined();
   });
 
   it.each([

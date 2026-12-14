@@ -1,14 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { transaction, findUnique, findFirst, updateMany, queryRaw } = vi.hoisted(
-  () => ({
-    transaction: vi.fn(),
-    findUnique: vi.fn(),
-    findFirst: vi.fn(),
-    updateMany: vi.fn(),
-    queryRaw: vi.fn(),
-  }),
-);
+const {
+  transaction,
+  findUnique,
+  findFirst,
+  updateMany,
+  queryRaw,
+  upsertActivityDay,
+} = vi.hoisted(() => ({
+  transaction: vi.fn(),
+  findUnique: vi.fn(),
+  findFirst: vi.fn(),
+  updateMany: vi.fn(),
+  queryRaw: vi.fn(),
+  upsertActivityDay: vi.fn(),
+}));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -28,11 +34,13 @@ const databaseNow = new Date("2026-12-14T12:00:00.000Z");
 
 describe("startTimer", () => {
   beforeEach(() => {
+    vi.stubEnv("APP_TIMEZONE", "UTC");
     transaction.mockReset();
     findUnique.mockReset();
     findFirst.mockReset();
     updateMany.mockReset().mockResolvedValue({ count: 1 });
     queryRaw.mockReset().mockResolvedValue([{ now: databaseNow }]);
+    upsertActivityDay.mockReset().mockResolvedValue({});
 
     transaction.mockImplementation(
       async (
@@ -42,11 +50,13 @@ describe("startTimer", () => {
             findFirst: typeof findFirst;
             updateMany: typeof updateMany;
           };
+          activityDay: { upsert: typeof upsertActivityDay };
           $queryRaw: typeof queryRaw;
         }) => unknown,
       ) =>
         callback({
           activity: { findUnique, findFirst, updateMany },
+          activityDay: { upsert: upsertActivityDay },
           $queryRaw: queryRaw,
         }),
     );
@@ -104,6 +114,20 @@ describe("startTimer", () => {
       where: { id: "target", timerStartedAt: null },
       data: { timerStartedAt: databaseNow },
     });
+    expect(upsertActivityDay).toHaveBeenCalledWith({
+      where: {
+        activityId_day: {
+          activityId: "previous",
+          day: new Date("2026-12-14T00:00:00.000Z"),
+        },
+      },
+      create: {
+        activityId: "previous",
+        day: new Date("2026-12-14T00:00:00.000Z"),
+        trackedSeconds: 7_200,
+      },
+      update: { trackedSeconds: { increment: 7_200 } },
+    });
   });
 
   it("throws when the requested activity does not exist", async () => {
@@ -135,6 +159,60 @@ describe("startTimer", () => {
         timerStartedAt: null,
       },
     });
+    expect(upsertActivityDay).toHaveBeenCalledWith({
+      where: {
+        activityId_day: {
+          activityId: "activity",
+          day: new Date("2026-12-14T00:00:00.000Z"),
+        },
+      },
+      create: {
+        activityId: "activity",
+        day: new Date("2026-12-14T00:00:00.000Z"),
+        trackedSeconds: 7_200,
+      },
+      update: { trackedSeconds: { increment: 7_200 } },
+    });
+  });
+
+  it("splits a session crossing local midnight across two activity days", async () => {
+    const startedAt = new Date("2026-12-13T23:30:00.000Z");
+    findUnique.mockResolvedValue({
+      id: "activity",
+      totalSeconds: 0,
+      timerStartedAt: startedAt,
+    });
+    queryRaw.mockResolvedValue([
+      { now: new Date("2026-12-14T00:30:00.000Z") },
+    ]);
+
+    await stopTimer("activity");
+
+    expect(upsertActivityDay).toHaveBeenCalledTimes(2);
+    expect(upsertActivityDay).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        where: {
+          activityId_day: {
+            activityId: "activity",
+            day: new Date("2026-12-13T00:00:00.000Z"),
+          },
+        },
+        create: expect.objectContaining({ trackedSeconds: 1_800 }),
+      }),
+    );
+    expect(upsertActivityDay).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        where: {
+          activityId_day: {
+            activityId: "activity",
+            day: new Date("2026-12-14T00:00:00.000Z"),
+          },
+        },
+        create: expect.objectContaining({ trackedSeconds: 1_800 }),
+      }),
+    );
   });
 
   it("does not write when stopping an inactive timer", async () => {
@@ -151,6 +229,7 @@ describe("startTimer", () => {
     });
     expect(queryRaw).not.toHaveBeenCalled();
     expect(updateMany).not.toHaveBeenCalled();
+    expect(upsertActivityDay).not.toHaveBeenCalled();
   });
 
   it("throws when stopping an activity that does not exist", async () => {

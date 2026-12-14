@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { HeaderSession } from "./header-session";
+import { HeaderSession } from "./HeaderSession";
 
 export function Header() {
   return (

@@ -1,9 +1,45 @@
 import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
+import {
+  getAppTimeZone,
+  splitSecondsByLocalDay,
+  utcDateFromDateKey,
+} from "@/lib/tracking/dates";
 import { prisma } from "@/lib/prisma";
 
 const MAX_TRANSACTION_ATTEMPTS = 5;
+
+async function commitActivityDays(
+  tx: Prisma.TransactionClient,
+  activityId: string,
+  startedAt: Date,
+  endedAt: Date,
+  timeZone: string,
+) {
+  const segments = splitSecondsByLocalDay(startedAt, endedAt, timeZone);
+
+  for (const segment of segments) {
+    if (segment.seconds <= 0) continue;
+
+    await tx.activityDay.upsert({
+      where: {
+        activityId_day: {
+          activityId,
+          day: utcDateFromDateKey(segment.dateKey),
+        },
+      },
+      create: {
+        activityId,
+        day: utcDateFromDateKey(segment.dateKey),
+        trackedSeconds: segment.seconds,
+      },
+      update: {
+        trackedSeconds: { increment: segment.seconds },
+      },
+    });
+  }
+}
 
 export class TimerActivityNotFoundError extends Error {
   constructor() {
@@ -25,6 +61,8 @@ const isSerializationConflict = (error: unknown): boolean =>
  * and its elapsed whole seconds are added to its cumulative total first.
  */
 export async function startTimer(activityId: string) {
+  const timeZone = getAppTimeZone();
+
   for (let attempt = 1; attempt <= MAX_TRANSACTION_ATTEMPTS; attempt += 1) {
     try {
       return await prisma.$transaction(
@@ -75,6 +113,14 @@ export async function startTimer(activityId: string) {
             if (stopped.count !== 1) {
               throw new TimerWriteConflictError();
             }
+
+            await commitActivityDays(
+              tx,
+              runningActivity.id,
+              runningActivity.timerStartedAt,
+              now,
+              timeZone,
+            );
           }
 
           const started = await tx.activity.updateMany({
@@ -109,6 +155,8 @@ export async function startTimer(activityId: string) {
  * Stopping an inactive timer leaves it unchanged.
  */
 export async function stopTimer(activityId: string) {
+  const timeZone = getAppTimeZone();
+
   for (let attempt = 1; attempt <= MAX_TRANSACTION_ATTEMPTS; attempt += 1) {
     try {
       return await prisma.$transaction(
@@ -154,6 +202,14 @@ export async function stopTimer(activityId: string) {
           if (stopped.count !== 1) {
             throw new TimerWriteConflictError();
           }
+
+          await commitActivityDays(
+            tx,
+            activity.id,
+            activity.timerStartedAt,
+            now,
+            timeZone,
+          );
 
           return {
             ...activity,

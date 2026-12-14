@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 
-import { TrackerClock } from "@/components/tracker/tracker-clock";
+import { TrackerClock } from "@/components/tracker/TrackerClock";
 import { requireSession } from "@/lib/auth/session";
 
 async function ProtectedClock() {

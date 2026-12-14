@@ -60,6 +60,12 @@ describe("listActivities", () => {
     await expect(listActivities()).resolves.toEqual(activities);
     expect(findMany).toHaveBeenCalledWith({
       orderBy: { createdAt: "asc" },
+      include: {
+        days: {
+          orderBy: { day: "asc" },
+          select: { day: true, trackedSeconds: true },
+        },
+      },
     });
   });
 

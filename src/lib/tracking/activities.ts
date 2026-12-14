@@ -9,6 +9,15 @@ import type {
 export const listActivities = () => {
   return prisma.activity.findMany({
     orderBy: { createdAt: "asc" },
+    include: {
+      days: {
+        orderBy: { day: "asc" },
+        select: {
+          day: true,
+          trackedSeconds: true,
+        },
+      },
+    },
   });
 };
 
