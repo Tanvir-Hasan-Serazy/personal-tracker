@@ -76,6 +76,7 @@ describe("startTimer", () => {
       where: { id: "target", timerStartedAt: null },
       data: { timerStartedAt: databaseNow },
     });
+    expect(upsertActivityDay).not.toHaveBeenCalled();
     expect(transaction).toHaveBeenCalledWith(
       expect.any(Function),
       { isolationLevel: "Serializable" },
@@ -94,6 +95,7 @@ describe("startTimer", () => {
 
     expect(queryRaw).not.toHaveBeenCalled();
     expect(updateMany).not.toHaveBeenCalled();
+    expect(upsertActivityDay).not.toHaveBeenCalled();
   });
 
   it("stops the previous timer, adds elapsed seconds, then starts the selected activity", async () => {
@@ -114,6 +116,7 @@ describe("startTimer", () => {
       where: { id: "target", timerStartedAt: null },
       data: { timerStartedAt: databaseNow },
     });
+    expect(upsertActivityDay).toHaveBeenCalledTimes(1);
     expect(upsertActivityDay).toHaveBeenCalledWith({
       where: {
         activityId_day: {
@@ -254,5 +257,88 @@ describe("startTimer", () => {
       where: { id: "target", timerStartedAt: null },
       data: { timerStartedAt: databaseNow },
     });
+    expect(upsertActivityDay).not.toHaveBeenCalled();
+  });
+
+  it("increments the same ActivityDay row across multiple sessions on one date", async () => {
+    const firstStart = new Date("2026-12-14T09:00:00.000Z");
+    const firstStop = new Date("2026-12-14T09:30:00.000Z");
+    const secondStart = new Date("2026-12-14T11:00:00.000Z");
+    const secondStop = new Date("2026-12-14T11:45:00.000Z");
+
+    findUnique.mockResolvedValueOnce({
+      id: "activity",
+      totalSeconds: 0,
+      timerStartedAt: firstStart,
+    });
+    queryRaw.mockResolvedValueOnce([{ now: firstStop }]);
+    await stopTimer("activity");
+
+    findUnique.mockResolvedValueOnce({
+      id: "activity",
+      totalSeconds: 1_800,
+      timerStartedAt: secondStart,
+    });
+    queryRaw.mockResolvedValueOnce([{ now: secondStop }]);
+    await stopTimer("activity");
+
+    expect(upsertActivityDay).toHaveBeenCalledTimes(2);
+    expect(upsertActivityDay).toHaveBeenNthCalledWith(1, {
+      where: {
+        activityId_day: {
+          activityId: "activity",
+          day: new Date("2026-12-14T00:00:00.000Z"),
+        },
+      },
+      create: {
+        activityId: "activity",
+        day: new Date("2026-12-14T00:00:00.000Z"),
+        trackedSeconds: 1_800,
+      },
+      update: { trackedSeconds: { increment: 1_800 } },
+    });
+    expect(upsertActivityDay).toHaveBeenNthCalledWith(2, {
+      where: {
+        activityId_day: {
+          activityId: "activity",
+          day: new Date("2026-12-14T00:00:00.000Z"),
+        },
+      },
+      create: {
+        activityId: "activity",
+        day: new Date("2026-12-14T00:00:00.000Z"),
+        trackedSeconds: 2_700,
+      },
+      update: { trackedSeconds: { increment: 2_700 } },
+    });
+  });
+
+  it("aborts the transaction without retrying when ActivityDay upsert fails", async () => {
+    const startedAt = new Date(databaseNow.getTime() - 60_000);
+    findUnique.mockResolvedValue({
+      id: "activity",
+      totalSeconds: 0,
+      timerStartedAt: startedAt,
+    });
+    upsertActivityDay.mockRejectedValue(new Error("daily write failed"));
+
+    await expect(stopTimer("activity")).rejects.toThrow("daily write failed");
+    expect(transaction).toHaveBeenCalledTimes(1);
+  });
+
+  it("skips ActivityDay writes for sub-second elapsed durations", async () => {
+    const startedAt = new Date(databaseNow.getTime() - 500);
+    findUnique.mockResolvedValue({
+      id: "activity",
+      totalSeconds: 100,
+      timerStartedAt: startedAt,
+    });
+
+    await expect(stopTimer("activity")).resolves.toEqual({
+      id: "activity",
+      totalSeconds: 100,
+      timerStartedAt: null,
+    });
+    expect(upsertActivityDay).not.toHaveBeenCalled();
   });
 });

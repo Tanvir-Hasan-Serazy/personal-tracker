@@ -5,10 +5,7 @@ import { ChevronDown, Pencil, Play, StopCircle, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ActivityCalendar } from "@/components/tracker/ActivityCalendar";
-import {
-  formatSecondsAsDuration,
-  getTargetProgress,
-} from "@/lib/tracking/duration";
+import { ActivityProgress } from "@/components/tracker/ActivityProgress";
 import type { TrackedActivity } from "@/lib/tracking/types";
 import { cn } from "@/lib/utils";
 
@@ -44,44 +41,33 @@ export function ActivityCard({
   onDelete,
 }: ActivityCardProps) {
   const isRunning = activity.timerStartedAt !== null;
-  const progress = activity.targetSeconds
-    ? getTargetProgress(activity.totalSeconds, activity.targetSeconds)
-    : null;
-  const percent = progress === null ? null : Math.round(progress);
-  const targetMet =
-    activity.targetSeconds !== null &&
-    activity.totalSeconds >= activity.targetSeconds;
-  const progressLabel = activity.targetSeconds
-    ? `${formatSecondsAsDuration(activity.totalSeconds)} of ${formatSecondsAsDuration(activity.targetSeconds)}`
-    : `${formatSecondsAsDuration(activity.totalSeconds)} logged`;
-  const progressValueLabel = activity.targetSeconds
-    ? targetMet
-      ? "Target met · 100%"
-      : `${percent}%`
-    : "No target set";
   const calendarId = `activity-calendar-${activity.id}`;
 
   return (
     <article
       aria-label={`${activity.name} activity`}
+      onClick={onSelect}
       className={cn(
-        "rounded-xl border bg-card p-4 transition-colors sm:p-5 cursor-pointer",
+        "cursor-pointer rounded-xl border bg-card p-4 transition-colors sm:p-5",
         selected
           ? "border-primary bg-primary/[0.035] ring-1 ring-primary/30"
-          : "border-border",
+          : "border-border hover:border-border/80",
       )}
     >
-      <div className="flex items-start gap-2 cursor-pointer">
+      <div className="flex items-start gap-2">
         <button
           type="button"
-          onClick={onSelect}
+          onClick={(event) => {
+            event.stopPropagation();
+            onSelect();
+          }}
           aria-pressed={selected}
-          className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+          className="min-w-0 flex-1 cursor-pointer rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
         >
-          <span className="flex min-w-0 items-center gap-2 cursor-pointer">
+          <span className="flex min-w-0 items-center gap-2">
             <span
               aria-hidden="true"
-              className="size-2.5 shrink-0 rounded-full cursor-pointer"
+              className="size-2.5 shrink-0 rounded-full"
               style={{ backgroundColor: activity.color }}
             />
             <span className="truncate font-semibold">{activity.name}</span>
@@ -106,39 +92,6 @@ export function ActivityCard({
             Current streak: {activity.currentStreak}d · Longest:{" "}
             {activity.longestStreak}d
           </span>
-
-          <span className="mt-3 flex items-center justify-between gap-3 text-sm">
-            <span className="min-w-0 truncate text-muted-foreground">
-              {progressLabel}
-            </span>
-            <span
-              className={cn(
-                "shrink-0 text-xs",
-                targetMet ? "text-chart-2" : "text-muted-foreground",
-              )}
-            >
-              {progressValueLabel}
-            </span>
-          </span>
-
-          {activity.targetSeconds !== null && (
-            <span
-              role="progressbar"
-              aria-label={`${activity.name} target progress`}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(progress ?? 0)}
-              className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-secondary"
-            >
-              <span
-                className="block h-full rounded-full"
-                style={{
-                  width: `${progress ?? 0}%`,
-                  backgroundColor: activity.color,
-                }}
-              />
-            </span>
-          )}
         </button>
 
         <div className="flex shrink-0 gap-0.5">
@@ -148,7 +101,10 @@ export function ActivityCard({
             size="icon-sm"
             aria-label={`Edit ${activity.name}`}
             disabled={disabled}
-            onClick={onEdit}
+            onClick={(event) => {
+              event.stopPropagation();
+              onEdit();
+            }}
           >
             <Pencil />
           </Button>
@@ -158,7 +114,10 @@ export function ActivityCard({
             size="icon-sm"
             aria-label={`Delete ${activity.name}`}
             disabled={disabled}
-            onClick={onDelete}
+            onClick={(event) => {
+              event.stopPropagation();
+              onDelete();
+            }}
             className="text-muted-foreground hover:text-destructive"
           >
             <Trash2 />
@@ -166,13 +125,18 @@ export function ActivityCard({
         </div>
       </div>
 
+      <ActivityProgress className="mt-3" activity={activity} />
+
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
-          onClick={onToggleCalendar}
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggleCalendar();
+          }}
           aria-expanded={calendarOpen}
           aria-controls={calendarId}
-          className="inline-flex min-h-8 items-center gap-1 rounded-md px-1 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+          className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md px-1 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
         >
           Activity calendar
           <ChevronDown
@@ -187,7 +151,14 @@ export function ActivityCard({
           variant={isRunning ? "destructive" : "default"}
           size="sm"
           disabled={pending || disabled}
-          onClick={isRunning ? onStop : onStart}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (isRunning) {
+              onStop();
+            } else {
+              onStart();
+            }
+          }}
           className="min-h-8 gap-1.5 px-3 text-xs font-semibold"
         >
           {isRunning ? (
@@ -199,7 +170,11 @@ export function ActivityCard({
         </Button>
       </div>
 
-      <div id={calendarId} hidden={!calendarOpen}>
+      <div
+        id={calendarId}
+        hidden={!calendarOpen}
+        onClick={(event) => event.stopPropagation()}
+      >
         {calendarOpen && (
           <div className="mt-4">
             <ActivityCalendar

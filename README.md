@@ -65,3 +65,12 @@ npm test
 npm run typecheck
 npm run lint
 ```
+
+## Time tracking and daily attribution
+
+- **Application timezone (`APP_TIMEZONE`)**: Calendar dates for timer attribution and daily tracking use `APP_TIMEZONE` (defaulting to `UTC` if omitted). Changing `APP_TIMEZONE` affects future timer commits and date boundaries without retroactively rewriting existing `ActivityDay` rows.
+- **When daily rows are recorded**: `ActivityDay` rows are written only when a running timer is stopped or switched to another activity, inside the same serializable database transaction that adds elapsed whole seconds to `Activity.totalSeconds` and clears `timerStartedAt`.
+- **No mark while running**: Starting a timer, calling start on the already-running activity (a no-op), or stopping an inactive timer writes no `ActivityDay` rows. A running timer does not mark today complete until it is stopped or switched.
+- **Midnight and DST splitting**: Committed intervals (`timerStartedAt` to database `CURRENT_TIMESTAMP`) are partitioned at `APP_TIMEZONE` local midnights, handling multi-day runs, month/year boundaries, and 23-hour spring-forward / 25-hour fall-back DST days. Segment seconds always sum to the exact whole seconds added to `Activity.totalSeconds`; durations under one whole second produce no `ActivityDay` row.
+- **Multiple sessions and deletion**: Multiple sessions committed on the same local date increment the same `(activityId, day)` row. Deleting an activity cascades and removes its `ActivityDay` history.
+- **No-backfill limitation**: `ActivityDay` tracks daily streak history, not an accounting ledger for `Activity.totalSeconds`. Creating an activity with an existing starting total (such as `9.5` or `9:30`), correcting `totalSeconds`, or renaming an activity never creates, modifies, or backfills `ActivityDay` rows.

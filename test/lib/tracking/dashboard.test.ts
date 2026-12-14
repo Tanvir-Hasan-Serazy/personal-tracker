@@ -58,5 +58,8 @@ describe("getTrackerSnapshot", () => {
         color: "var(--chart-2)",
       },
     ]);
+    expect(snapshot.trackedActivities[0].days).not.toContainEqual(
+      expect.objectContaining({ dateKey: "2026-12-14" }),
+    );
   });
 });

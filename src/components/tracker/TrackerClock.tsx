@@ -12,11 +12,11 @@ import {
 
 import { startTimerAction, stopTimerAction } from "@/app/actions/tracking";
 import { Timer } from "@/components/landing/TimerClock";
+import { ActivityProgress } from "@/components/tracker/ActivityProgress";
 import AnalogClock from "@/components/ui/analog-clock";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDateKeyLabel } from "@/lib/tracking/dates";
-import { formatSecondsAsDuration } from "@/lib/tracking/duration";
 import type { TrackedActivity } from "@/lib/tracking/types";
 import { cn } from "@/lib/utils";
 
@@ -221,75 +221,79 @@ export function TrackerClock({
                   return (
                     <div
                       key={activity.id}
+                      onClick={() => selectActivity(activity)}
                       className={cn(
-                        "flex items-center justify-between gap-3 rounded-xl border p-3.5 transition-colors sm:px-4",
+                        "cursor-pointer rounded-xl border p-3.5 transition-colors sm:px-4",
                         isSelected
                           ? "border-primary bg-primary/[0.035] ring-1 ring-primary/30"
-                          : "border-border",
+                          : "border-border hover:border-border/80",
                       )}
                     >
-                      <button
-                        type="button"
-                        onClick={() => selectActivity(activity)}
-                        aria-pressed={isSelected}
-                        className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-                      >
-                        <span className="flex min-w-0 items-center gap-2">
-                          <span
-                            aria-hidden="true"
-                            className="size-2.5 shrink-0 rounded-full"
-                            style={{ backgroundColor: activity.color }}
-                          />
-                          <span className="truncate font-semibold">
-                            {activity.name}
+                      <div className="flex items-center justify-between gap-3">
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            selectActivity(activity);
+                          }}
+                          aria-pressed={isSelected}
+                          className="min-w-0 flex-1 cursor-pointer rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span
+                              aria-hidden="true"
+                              className="size-2.5 shrink-0 rounded-full"
+                              style={{ backgroundColor: activity.color }}
+                            />
+                            <span className="truncate font-semibold">
+                              {activity.name}
+                            </span>
+                            {isRunning ? (
+                              <Badge
+                                variant="outline"
+                                className="border-chart-2/35 bg-chart-2/10 px-1.5 py-0 text-[10px] text-chart-2"
+                              >
+                                Active
+                              </Badge>
+                            ) : isSelected ? (
+                              <Badge
+                                variant="outline"
+                                className="px-1.5 py-0 text-[10px] text-muted-foreground"
+                              >
+                                Selected
+                              </Badge>
+                            ) : null}
                           </span>
-                          {isRunning ? (
-                            <Badge
-                              variant="outline"
-                              className="border-chart-2/35 bg-chart-2/10 px-1.5 py-0 text-[10px] text-chart-2"
-                            >
-                              Active
-                            </Badge>
-                          ) : isSelected ? (
-                            <Badge
-                              variant="outline"
-                              className="px-1.5 py-0 text-[10px] text-muted-foreground"
-                            >
-                              Selected
-                            </Badge>
-                          ) : null}
-                        </span>
-                        <span className="mt-1 block text-xs text-muted-foreground">
-                          {activity.targetSeconds
-                            ? `${formatSecondsAsDuration(activity.totalSeconds)} of ${formatSecondsAsDuration(activity.targetSeconds)}`
-                            : `${formatSecondsAsDuration(activity.totalSeconds)} logged`}
-                        </span>
-                      </button>
+                        </button>
 
-                      <Button
-                        type="button"
-                        variant={isRunning ? "destructive" : "default"}
-                        size="sm"
-                        disabled={isPending || timerBusy}
-                        onClick={() =>
-                          runTimerAction(
-                            activity.id,
-                            isRunning ? "stop" : "start",
-                          )
-                        }
-                        className="min-h-8 shrink-0 gap-1.5 px-3 text-xs font-semibold"
-                      >
-                        {isRunning ? (
-                          <StopCircle aria-hidden="true" />
-                        ) : (
-                          <Play aria-hidden="true" fill="currentColor" />
-                        )}
-                        {isPending
-                          ? "Saving…"
-                          : isRunning
-                            ? "Stop timer"
-                            : "Start timer"}
-                      </Button>
+                        <Button
+                          type="button"
+                          variant={isRunning ? "destructive" : "default"}
+                          size="sm"
+                          disabled={isPending || timerBusy}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            runTimerAction(
+                              activity.id,
+                              isRunning ? "stop" : "start",
+                            );
+                          }}
+                          className="min-h-8 shrink-0 gap-1.5 px-3 text-xs font-semibold"
+                        >
+                          {isRunning ? (
+                            <StopCircle aria-hidden="true" />
+                          ) : (
+                            <Play aria-hidden="true" fill="currentColor" />
+                          )}
+                          {isPending
+                            ? "Saving…"
+                            : isRunning
+                              ? "Stop timer"
+                              : "Start timer"}
+                        </Button>
+                      </div>
+
+                      <ActivityProgress className="mt-2.5" activity={activity} />
                     </div>
                   );
                 })

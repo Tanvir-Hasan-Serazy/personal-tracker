@@ -352,6 +352,14 @@ export function TrackerDashboard({
                 <p className="mt-1 text-sm text-muted-foreground">
                   Add your first activity to start tracking time.
                 </p>
+                <button
+                  type="button"
+                  onClick={openCreateModal}
+                  disabled={activityBusy || timerBusy}
+                  className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
+                >
+                  <Plus size={16} /> Add activity
+                </button>
               </div>
             ) : (
               trackedActivities.map((activity) => (
@@ -548,6 +556,9 @@ export function TrackerDashboard({
       {activityModal && (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-0 sm:items-center sm:p-5"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") closeActivityModal();
+          }}
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) closeActivityModal();
           }}
@@ -610,14 +621,15 @@ export function TrackerDashboard({
                   {activityModal.mode === "create"
                     ? "Starting total"
                     : "Current total"}{" "}
-                  <span className="text-muted-foreground">(hours)</span>
+                  <span className="text-muted-foreground">
+                    (required, hours or h:mm)
+                  </span>
                 </label>
                 <input
                   id="activity-hours"
-                  inputMode="decimal"
                   value={hours}
                   onChange={(event) => setHours(event.target.value)}
-                  placeholder="0 or 9.5"
+                  placeholder="0, 9.5, or 9:30"
                   className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring"
                 />
               </div>
@@ -628,15 +640,14 @@ export function TrackerDashboard({
                 >
                   Target{" "}
                   <span className="text-muted-foreground">
-                    (optional, hours)
+                    (optional, hours or h:mm)
                   </span>
                 </label>
                 <input
                   id="activity-target"
-                  inputMode="decimal"
                   value={target}
                   onChange={(event) => setTarget(event.target.value)}
-                  placeholder="12"
+                  placeholder="12 or 12:30"
                   className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring"
                 />
               </div>

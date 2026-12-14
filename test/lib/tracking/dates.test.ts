@@ -40,10 +40,24 @@ describe("calendar date helpers", () => {
 });
 
 describe("splitSecondsByLocalDay", () => {
-  it("returns no segments for zero or negative durations", () => {
+  it("returns no segments for zero, sub-second, or negative durations", () => {
     expect(
       splitSecondsByLocalDay(
         "2026-12-14T10:00:00.000Z",
+        "2026-12-14T10:00:00.000Z",
+        "UTC",
+      ),
+    ).toEqual([]);
+    expect(
+      splitSecondsByLocalDay(
+        "2026-12-14T10:00:00.100Z",
+        "2026-12-14T10:00:00.999Z",
+        "UTC",
+      ),
+    ).toEqual([]);
+    expect(
+      splitSecondsByLocalDay(
+        "2026-12-14T10:00:05.000Z",
         "2026-12-14T10:00:00.000Z",
         "UTC",
       ),
@@ -60,7 +74,7 @@ describe("splitSecondsByLocalDay", () => {
     ).toEqual([{ dateKey: "2026-12-14", seconds: 7_200 }]);
   });
 
-  it("does not create a segment for an exact-midnight end", () => {
+  it("does not create a segment for an exact-midnight end and starts cleanly at midnight", () => {
     expect(
       splitSecondsByLocalDay(
         "2026-12-13T22:00:00.000Z",
@@ -68,6 +82,13 @@ describe("splitSecondsByLocalDay", () => {
         "UTC",
       ),
     ).toEqual([{ dateKey: "2026-12-13", seconds: 7_200 }]);
+    expect(
+      splitSecondsByLocalDay(
+        "2026-12-14T00:00:00.000Z",
+        "2026-12-14T01:00:00.000Z",
+        "UTC",
+      ),
+    ).toEqual([{ dateKey: "2026-12-14", seconds: 3_600 }]);
   });
 
   it("splits multi-day sessions in order", () => {
@@ -133,16 +154,26 @@ describe("splitSecondsByLocalDay", () => {
     ).toEqual([{ dateKey: "2026-12-13", seconds: 3_600 }]);
   });
 
-  it("attributes whole seconds consistently with sub-second inputs", () => {
-    const segments = splitSecondsByLocalDay(
-      "2026-12-14T10:00:00.900Z",
-      "2026-12-14T10:00:02.100Z",
-      "UTC",
-    );
+  it("attributes whole seconds consistently with sub-second inputs and matches elapsed seconds", () => {
+    const cases: Array<[string, string, string]> = [
+      ["2026-12-14T10:00:00.900Z", "2026-12-14T10:00:02.100Z", "UTC"],
+      ["2026-12-13T23:59:58.750Z", "2026-12-14T00:00:01.250Z", "UTC"],
+      [
+        "2026-03-08T06:30:00.400Z",
+        "2026-03-08T08:30:00.800Z",
+        "America/New_York",
+      ],
+    ];
 
-    expect(segments.reduce((total, segment) => total + segment.seconds, 0)).toBe(
-      1,
-    );
-    expect(segments[0].dateKey).toBe("2026-12-14");
+    for (const [start, end, tz] of cases) {
+      const segments = splitSecondsByLocalDay(start, end, tz);
+      const expectedTotal = Math.floor(
+        (new Date(end).getTime() - new Date(start).getTime()) / 1000,
+      );
+
+      expect(
+        segments.reduce((total, segment) => total + segment.seconds, 0),
+      ).toBe(expectedTotal);
+    }
   });
 });
