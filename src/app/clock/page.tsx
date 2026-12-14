@@ -3,12 +3,22 @@ import { connection } from "next/server";
 
 import { TrackerClock } from "@/components/tracker/TrackerClock";
 import { requireSession } from "@/lib/auth/session";
+import { getTrackerSnapshot } from "@/lib/tracking/dashboard";
 
 async function ProtectedClock() {
   await connection();
   await requireSession();
 
-  return <TrackerClock />;
+  const snapshot = await getTrackerSnapshot();
+
+  return (
+    <TrackerClock
+      trackedActivities={snapshot.trackedActivities}
+      serverNow={snapshot.serverNow}
+      todayKey={snapshot.todayKey}
+      timeZone={snapshot.timeZone}
+    />
+  );
 }
 
 export default function ClockPage() {

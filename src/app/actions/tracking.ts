@@ -39,6 +39,11 @@ function validationErrors(
   return errors;
 }
 
+function revalidateTrackingRoutes() {
+  revalidatePath("/");
+  revalidatePath("/clock");
+}
+
 function actionError(error: unknown, fallback: string): ActionResult {
   if (error instanceof DuplicateActivityNameError) {
     return { error: "An activity with this name already exists." };
@@ -71,7 +76,7 @@ export async function createActivityAction(
 
   try {
     await createActivity(parsed.data);
-    revalidatePath("/");
+    revalidateTrackingRoutes();
     return { success: true };
   } catch (error) {
     return actionError(error, "Could not create the activity. Please try again.");
@@ -105,7 +110,7 @@ export async function updateActivityAction(
 
   try {
     await updateActivity(id.data, parsed.data);
-    revalidatePath("/");
+    revalidateTrackingRoutes();
     return { success: true };
   } catch (error) {
     return actionError(error, "Could not update the activity. Please try again.");
@@ -127,7 +132,7 @@ export async function deleteActivityAction(
 
   try {
     await deleteActivity(id.data);
-    revalidatePath("/");
+    revalidateTrackingRoutes();
     return { success: true };
   } catch (error) {
     return actionError(error, "Could not delete the activity. Please try again.");
@@ -150,7 +155,7 @@ async function runTimerAction(
 
   try {
     await operation(id.data);
-    revalidatePath("/");
+    revalidateTrackingRoutes();
     return { success: true };
   } catch (error) {
     return actionError(error, "Could not update the timer. Please try again.");

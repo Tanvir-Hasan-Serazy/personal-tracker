@@ -130,6 +130,7 @@ describe("tracking Server Actions", () => {
       target: 36_000,
     });
     expect(revalidatePath).toHaveBeenCalledWith("/");
+    expect(revalidatePath).toHaveBeenCalledWith("/clock");
   });
 
   it("does not call the database for an invalid activity ID", async () => {
@@ -160,6 +161,7 @@ describe("tracking Server Actions", () => {
       target: undefined,
     });
     expect(revalidatePath).toHaveBeenCalledWith("/");
+    expect(revalidatePath).toHaveBeenCalledWith("/clock");
   });
 
   it("validates timer IDs and revalidates after successful timer mutations", async () => {
@@ -176,10 +178,13 @@ describe("tracking Server Actions", () => {
     expect(startTimer).toHaveBeenCalledWith(activityId);
     expect(stopTimer).toHaveBeenCalledWith(activityId);
     expect(switchTimer).toHaveBeenCalledWith(activityId);
-    expect(revalidatePath).toHaveBeenCalledTimes(3);
+    expect(revalidatePath).toHaveBeenCalledTimes(6);
     expect(revalidatePath).toHaveBeenNthCalledWith(1, "/");
-    expect(revalidatePath).toHaveBeenNthCalledWith(2, "/");
+    expect(revalidatePath).toHaveBeenNthCalledWith(2, "/clock");
     expect(revalidatePath).toHaveBeenNthCalledWith(3, "/");
+    expect(revalidatePath).toHaveBeenNthCalledWith(4, "/clock");
+    expect(revalidatePath).toHaveBeenNthCalledWith(5, "/");
+    expect(revalidatePath).toHaveBeenNthCalledWith(6, "/clock");
   });
 
   it("returns a safe duplicate-name message instead of exposing database errors", async () => {

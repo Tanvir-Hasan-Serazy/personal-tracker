@@ -1,96 +1,321 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Activity, ArrowRight, Clock3, Pause, Play } from "lucide-react";
-import AnalogClock from "../ui/analog-clock";
+import { useEffect, useState, useTransition } from "react";
+import {
+  Activity,
+  ArrowRight,
+  Clock3,
+  Play,
+  StopCircle,
+} from "lucide-react";
 
-export function TrackerClock() {
-  const [now, setNow] = useState<Date | null>(null);
-  const [running, setRunning] = useState(true);
-  const [seconds, setSeconds] = useState(2538);
+import { startTimerAction, stopTimerAction } from "@/app/actions/tracking";
+import { Timer } from "@/components/landing/TimerClock";
+import AnalogClock from "@/components/ui/analog-clock";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { formatDateKeyLabel } from "@/lib/tracking/dates";
+import { formatSecondsAsDuration } from "@/lib/tracking/duration";
+import type { TrackedActivity } from "@/lib/tracking/types";
+import { cn } from "@/lib/utils";
+
+type TrackerClockProps = {
+  trackedActivities: TrackedActivity[];
+  serverNow: string;
+  todayKey: string;
+  timeZone: string;
+};
+
+export function TrackerClock({
+  trackedActivities,
+  serverNow,
+  todayKey,
+  timeZone,
+}: TrackerClockProps) {
+  const runningActivity =
+    trackedActivities.find((activity) => activity.timerStartedAt !== null) ??
+    null;
+
+  const [selectedId, setSelectedId] = useState<string | null>(
+    () => runningActivity?.id ?? null,
+  );
+  const [timerPendingId, setTimerPendingId] = useState<string | null>(null);
+  const [timerError, setTimerError] = useState("");
+  const [nowMs, setNowMs] = useState(() => new Date(serverNow).getTime());
+  const [, startTransition] = useTransition();
 
   useEffect(() => {
-    const clock = window.setInterval(() => setNow(new Date()), 1000);
+    const renderedAt = new Date(serverNow).getTime();
+    const mountedAt = Date.now();
+    const tick = () => setNowMs(renderedAt + (Date.now() - mountedAt));
+
+    tick();
+    const clock = window.setInterval(tick, 1000);
+
     return () => window.clearInterval(clock);
-  }, []);
+  }, [serverNow]);
 
-  useEffect(() => {
-    if (!running) return;
-    const timer = window.setInterval(
-      () => setSeconds((value) => value + 1),
-      1000,
-    );
-    return () => window.clearInterval(timer);
-  }, [running]);
+  const selectedActivity =
+    trackedActivities.find((activity) => activity.id === selectedId) ?? null;
+  const timerBusy = timerPendingId !== null;
 
-  const time =
-    now?.toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    }) ?? "--:--:--";
-  const date =
-    now?.toLocaleDateString([], {
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    }) ?? "Your local time";
+  const currentDate = new Date(nowMs);
+  const time = new Intl.DateTimeFormat("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    timeZone,
+  }).format(currentDate);
+  const date = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone,
+  }).format(currentDate);
+
+  function selectActivity(activity: TrackedActivity) {
+    setSelectedId(activity.id);
+    setTimerError("");
+  }
+
+  function runTimerAction(activityId: string, operation: "start" | "stop") {
+    if (timerBusy) return;
+
+    setSelectedId(activityId);
+    setTimerPendingId(activityId);
+    setTimerError("");
+
+    const formData = new FormData();
+    formData.set("id", activityId);
+
+    startTransition(async () => {
+      const result =
+        operation === "start"
+          ? await startTimerAction(formData)
+          : await stopTimerAction(formData);
+
+      setTimerPendingId(null);
+
+      if ("error" in result) {
+        setTimerError(result.error);
+        return;
+      }
+
+      if (operation === "stop") {
+        setSelectedId(null);
+      }
+    });
+  }
 
   return (
     <main
       id="main-content"
-      className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-7 sm:px-6 lg:px-8 lg:py-10"
+      className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-9"
     >
-      <div className="flex items-center justify-between">
+      <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-sm text-muted-foreground">Personal Tracker</p>
-          <h1 className="mt-1 text-2xl font-semibold">Clock</h1>
-        </div>
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-4 text-sm font-medium hover:bg-accent"
-        >
-          <Activity size={16} /> Ledger
-        </Link>
-      </div>
-      <AnalogClock />
-      <section className="my-auto mx-auto w-full max-w-3xl py-12 text-center">
-        <div className="mx-auto grid size-14 place-items-center rounded-xl border border-border bg-card text-primary">
-          <Clock3 size={25} />
-        </div>
-        <p className="mt-8 text-sm text-muted-foreground">Local time</p>
-        <p className="mt-3 font-mono text-5xl font-semibold tabular-nums tracking-tight sm:text-7xl lg:text-8xl">
-          {time}
-        </p>
-        <p className="mt-4 text-base text-muted-foreground">{date}</p>
-        <div className="mx-auto mt-12 max-w-lg border-y border-border py-6">
-          <p className="text-sm text-muted-foreground">Active focus</p>
-          <p className="mt-2 text-2xl font-semibold tabular-nums text-primary">
-            {String(Math.floor(seconds / 3600)).padStart(2, "0")}:
-            {String(Math.floor((seconds % 3600) / 60)).padStart(2, "0")}:
-            {String(seconds % 60).padStart(2, "0")}
+          <p className="mb-1.5 text-sm text-muted-foreground">
+            {formatDateKeyLabel(todayKey)}
           </p>
-          <p className="mt-2 text-sm">Deep Work &amp; Writing</p>
-          <button
-            onClick={() => setRunning(!running)}
-            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-4 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            {running ? <Pause size={16} /> : <Play size={16} />}{" "}
-            {running ? "Pause focus" : "Resume focus"}
-          </button>
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            Clock &amp; focus.
+          </h1>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
+            Keep an eye on the clock while your active session stays in sync.
+          </p>
         </div>
-        <Link
-          href="/"
-          className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90"
+        <div className="flex gap-2">
+          <Link
+            href="/"
+            className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            <Activity size={16} /> Ledger
+          </Link>
+          <Link
+            href="/clock"
+            aria-current="page"
+            className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border bg-card px-3.5 text-sm font-medium text-foreground"
+          >
+            <Clock3 size={16} className="text-primary" /> Clock
+          </Link>
+        </div>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+        <div className="space-y-5">
+          <Timer
+            key={`${selectedActivity?.id ?? "none"}:${selectedActivity?.timerStartedAt ?? "idle"}:${selectedActivity?.totalSeconds ?? 0}:${serverNow}`}
+            activity={selectedActivity}
+            serverNow={serverNow}
+            timeZone={timeZone}
+            pending={timerBusy}
+            error={timerError}
+            onStart={() =>
+              selectedActivity && runTimerAction(selectedActivity.id, "start")
+            }
+            onStop={() =>
+              selectedActivity && runTimerAction(selectedActivity.id, "stop")
+            }
+          />
+
+          <section
+            aria-labelledby="clock-activities-heading"
+            className="rounded-xl border border-border bg-card"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-4 sm:px-5">
+              <div>
+                <h2
+                  id="clock-activities-heading"
+                  className="text-lg font-semibold"
+                >
+                  Focus activities
+                </h2>
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  Select an activity or switch the running timer.
+                </p>
+              </div>
+              <Link
+                href="/"
+                className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              >
+                Manage <ArrowRight size={14} />
+              </Link>
+            </div>
+
+            {timerError && !selectedActivity && (
+              <p
+                role="alert"
+                className="border-b border-border px-4 py-2 text-sm text-destructive"
+              >
+                {timerError}
+              </p>
+            )}
+
+            <div className="space-y-2.5 p-3 sm:p-4">
+              {trackedActivities.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-border px-5 py-8 text-center">
+                  <Activity
+                    size={22}
+                    className="mx-auto text-muted-foreground/70"
+                    aria-hidden="true"
+                  />
+                  <p className="mt-3 font-medium">No activities yet</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Add your first activity in the ledger to start tracking.
+                  </p>
+                  <Link
+                    href="/"
+                    className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90"
+                  >
+                    Open ledger <ArrowRight size={15} />
+                  </Link>
+                </div>
+              ) : (
+                trackedActivities.map((activity) => {
+                  const isRunning = activity.timerStartedAt !== null;
+                  const isSelected = selectedActivity?.id === activity.id;
+                  const isPending = timerPendingId === activity.id;
+
+                  return (
+                    <div
+                      key={activity.id}
+                      className={cn(
+                        "flex items-center justify-between gap-3 rounded-xl border p-3.5 transition-colors sm:px-4",
+                        isSelected
+                          ? "border-primary bg-primary/[0.035] ring-1 ring-primary/30"
+                          : "border-border",
+                      )}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => selectActivity(activity)}
+                        aria-pressed={isSelected}
+                        className="min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span
+                            aria-hidden="true"
+                            className="size-2.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: activity.color }}
+                          />
+                          <span className="truncate font-semibold">
+                            {activity.name}
+                          </span>
+                          {isRunning ? (
+                            <Badge
+                              variant="outline"
+                              className="border-chart-2/35 bg-chart-2/10 px-1.5 py-0 text-[10px] text-chart-2"
+                            >
+                              Active
+                            </Badge>
+                          ) : isSelected ? (
+                            <Badge
+                              variant="outline"
+                              className="px-1.5 py-0 text-[10px] text-muted-foreground"
+                            >
+                              Selected
+                            </Badge>
+                          ) : null}
+                        </span>
+                        <span className="mt-1 block text-xs text-muted-foreground">
+                          {activity.targetSeconds
+                            ? `${formatSecondsAsDuration(activity.totalSeconds)} of ${formatSecondsAsDuration(activity.targetSeconds)}`
+                            : `${formatSecondsAsDuration(activity.totalSeconds)} logged`}
+                        </span>
+                      </button>
+
+                      <Button
+                        type="button"
+                        variant={isRunning ? "destructive" : "default"}
+                        size="sm"
+                        disabled={isPending || timerBusy}
+                        onClick={() =>
+                          runTimerAction(
+                            activity.id,
+                            isRunning ? "stop" : "start",
+                          )
+                        }
+                        className="min-h-8 shrink-0 gap-1.5 px-3 text-xs font-semibold"
+                      >
+                        {isRunning ? (
+                          <StopCircle aria-hidden="true" />
+                        ) : (
+                          <Play aria-hidden="true" fill="currentColor" />
+                        )}
+                        {isPending
+                          ? "Saving…"
+                          : isRunning
+                            ? "Stop timer"
+                            : "Start timer"}
+                      </Button>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </section>
+        </div>
+
+        <aside
+          aria-label="Current time"
+          className="flex flex-col items-center gap-5 lg:w-90"
         >
-          Open ledger <ArrowRight size={16} />
-        </Link>
-      </section>
-      <footer className="py-4 text-center text-xs text-muted-foreground">
-        Personal Tracker <span className="mx-2 text-border">/</span> Clock view
-      </footer>
+          <section className="w-full rounded-xl border border-border bg-card p-5 text-center">
+            <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+              <Clock3 size={14} className="text-primary" aria-hidden="true" />
+              <span>{timeZone}</span>
+            </div>
+            <p className="mt-2 font-mono text-3xl font-semibold tabular-nums tracking-tight sm:text-4xl">
+              {time}
+            </p>
+            <p className="mt-1.5 text-sm text-muted-foreground">{date}</p>
+          </section>
+
+          <AnalogClock className="mx-auto" />
+        </aside>
+      </div>
     </main>
   );
 }
