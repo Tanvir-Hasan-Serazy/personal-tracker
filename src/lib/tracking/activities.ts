@@ -1,0 +1,124 @@
+import "server-only";
+
+import { prisma } from "@/lib/prisma";
+import type {
+  CreateActivityInput,
+  UpdateActivityInput,
+} from "@/lib/schema/activity";
+
+export const listActivities = () => {
+  return prisma.activity.findMany({
+    orderBy: { createdAt: "asc" },
+  });
+};
+
+export class DuplicateActivityNameError extends Error {
+  constructor() {
+    super("An activity with this name already exists.");
+    this.name = "DuplicateActivityNameError";
+  }
+}
+
+export class ActivityNotFoundError extends Error {
+  constructor() {
+    super("Activity not found.");
+    this.name = "ActivityNotFoundError";
+  }
+}
+
+const prismaErrorCode = (error: unknown): string | undefined => {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    typeof error.code === "string"
+  ) {
+    return error.code;
+  }
+  return undefined;
+};
+
+export const createActivity = async (input: CreateActivityInput) => {
+  const name = input.name.trim();
+
+  const existingActivity = await prisma.activity.findFirst({
+    where: {
+      name: {
+        equals: name,
+        mode: "insensitive",
+      },
+    },
+    select: { id: true },
+  });
+
+  if (existingActivity) {
+    throw new DuplicateActivityNameError();
+  }
+
+  try {
+    return await prisma.activity.create({
+      data: {
+        name: name,
+        totalSeconds: input.startingTotal,
+        targetSeconds: input.target ?? null,
+      },
+    });
+  } catch (error) {
+    // The database's exact-name constraint also guards concurrent exact-name creates.
+    if (prismaErrorCode(error) === "P2002") {
+      throw new DuplicateActivityNameError();
+    }
+    throw error;
+  }
+};
+
+export const updateActivity = async (
+  id: string,
+  input: UpdateActivityInput,
+) => {
+  const name = input.name.trim();
+  const existingActivity = await prisma.activity.findFirst({
+    where: {
+      name: {
+        equals: name,
+        mode: "insensitive",
+      },
+      NOT: { id },
+    },
+    select: { id: true },
+  });
+
+  if (existingActivity) {
+    throw new DuplicateActivityNameError();
+  }
+
+  try {
+    return await prisma.activity.update({
+      where: { id },
+      data: {
+        name,
+        totalSeconds: input.total,
+        targetSeconds: input.target ?? null,
+      },
+    });
+  } catch (error) {
+    if (prismaErrorCode(error) === "P2002") {
+      throw new DuplicateActivityNameError();
+    }
+    if (prismaErrorCode(error) === "P2025") {
+      throw new ActivityNotFoundError();
+    }
+    throw error;
+  }
+};
+
+export const deleteActivity = async (id: string) => {
+  try {
+    return await prisma.activity.delete({ where: { id } });
+  } catch (error) {
+    if (prismaErrorCode(error) === "P2025") {
+      throw new ActivityNotFoundError();
+    }
+    throw error;
+  }
+};
