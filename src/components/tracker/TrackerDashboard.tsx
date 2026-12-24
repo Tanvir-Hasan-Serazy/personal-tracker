@@ -384,8 +384,10 @@ export function TrackerDashboard({
           activity={selectedActivity}
           serverNow={serverNow}
           timeZone={timeZone}
-            pending={timerBusy}
-            pendingOperation={timerPendingId === selectedActivity?.id ? "stop" : null}
+          pending={timerBusy}
+          pendingOperation={
+            timerPendingId === selectedActivity?.id ? "stop" : null
+          }
           error={timerError}
           onStart={() =>
             selectedActivity && runTimerAction(selectedActivity.id, "start")
@@ -493,7 +495,7 @@ export function TrackerDashboard({
         </section>
       </div>
 
-      <div className="mx-2 flex min-w-0 flex-col gap-6 md:mx-0 lg:w-full lg:min-w-[19rem] lg:max-w-[25rem] lg:flex-none">
+      <div className="mx-2 flex min-w-0 flex-col gap-6 md:mx-0 lg:w-full lg:min-w-76 lg:max-w-100 lg:flex-none">
         <section
           aria-label="Tracker overview"
           className="grid grid-cols-2 divide-x divide-border rounded-xl border border-border bg-card"
@@ -723,9 +725,7 @@ export function TrackerDashboard({
                 disabled={activityBusy}
                 onClick={confirmDeleteActivity}
               >
-                {activityPending === "delete"
-                  ? "Deleting…"
-                  : "Delete activity"}
+                {activityPending === "delete" ? "Deleting…" : "Delete activity"}
               </Button>
             </DialogFooter>
           </DialogContent>
