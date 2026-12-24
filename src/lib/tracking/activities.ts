@@ -5,6 +5,7 @@ import type {
   CreateActivityInput,
   UpdateActivityInput,
 } from "@/lib/schema/activity";
+import { addMonthKey, utcDateFromDateKey } from "@/lib/tracking/dates";
 
 export const listActivities = () => {
   return prisma.activity.findMany({
@@ -20,6 +21,27 @@ export const listActivities = () => {
     },
   });
 };
+
+export async function listActivityDaysForMonth(
+  activityId: string,
+  monthKey: string,
+) {
+  const startDate = utcDateFromDateKey(`${monthKey}-01`);
+  const nextMonthDate = utcDateFromDateKey(`${addMonthKey(monthKey, 1)}-01`);
+  const rows = await prisma.activityDay.findMany({
+    where: {
+      activityId,
+      day: { gte: startDate, lt: nextMonthDate },
+    },
+    orderBy: { day: "asc" },
+    select: { day: true, trackedSeconds: true },
+  });
+
+  return rows.map((row) => ({
+    dateKey: `${row.day.getUTCFullYear()}-${String(row.day.getUTCMonth() + 1).padStart(2, "0")}-${String(row.day.getUTCDate()).padStart(2, "0")}`,
+    trackedSeconds: row.trackedSeconds,
+  }));
+}
 
 export class DuplicateActivityNameError extends Error {
   constructor() {

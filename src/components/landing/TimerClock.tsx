@@ -14,6 +14,8 @@ type TimerProps = {
   serverNow: string;
   timeZone: string;
   pending: boolean;
+  pendingOperation?: "start" | "stop" | null;
+  optimisticStopped?: boolean;
   error: string;
   onStart: () => void;
   onStop: () => void;
@@ -33,12 +35,14 @@ export function Timer({
   serverNow,
   timeZone,
   pending,
+  pendingOperation,
+  optimisticStopped = false,
   error,
   onStart,
   onStop,
 }: TimerProps) {
   const timerStartedAt = activity?.timerStartedAt ?? null;
-  const isRunning = timerStartedAt !== null;
+  const isRunning = timerStartedAt !== null && !optimisticStopped;
   const [elapsed, setElapsed] = useState(() =>
     timerStartedAt ? getRunningDurationSeconds(timerStartedAt, serverNow) : 0,
   );
@@ -135,7 +139,7 @@ export function Timer({
                 <Play size={17} aria-hidden="true" fill="currentColor" />
               )}
               {pending
-                ? isRunning
+                ? (pendingOperation ?? (isRunning ? "stop" : "start")) === "stop"
                   ? "Stopping…"
                   : "Starting…"
                 : isRunning

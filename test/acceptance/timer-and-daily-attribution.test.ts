@@ -407,9 +407,7 @@ describe("timer and daily-attribution acceptance scenarios", () => {
     const completedReading = snapshotAfterComplete.trackedActivities.find(
       (a) => a.id === reading.id,
     )!;
-    expect(completedReading.days).toEqual([
-      { dateKey: "2026-12-14", trackedSeconds: 1_800 },
-    ]);
+    expect(completedReading.days).toEqual([]);
     expect(completedReading.currentStreak).toBe(1);
     expect(completedReading.longestStreak).toBe(1);
     const cardHtml = renderToStaticMarkup(
@@ -473,10 +471,7 @@ describe("timer and daily-attribution acceptance scenarios", () => {
     const writingAfterMidnight = afterMidnight.trackedActivities.find(
       (activity) => activity.id === writing.id,
     )!;
-    expect(writingAfterMidnight.days).toEqual([
-      { dateKey: "2026-12-14", trackedSeconds: 7_200 },
-      { dateKey: "2026-12-15", trackedSeconds: 1_800 },
-    ]);
+    expect(writingAfterMidnight.days).toEqual([]);
     expect(writingAfterMidnight.currentStreak).toBe(2);
     expect(writingAfterMidnight.longestStreak).toBe(2);
     assertSingleRunningInvariant();

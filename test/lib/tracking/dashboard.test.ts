@@ -89,7 +89,7 @@ describe("getTrackerSnapshot", () => {
         totalSeconds: 3_600,
         targetSeconds: 36_000,
         timerStartedAt: "2026-12-14T13:00:00.000Z",
-        days: [{ dateKey: "2026-12-13", trackedSeconds: 1_800 }],
+        days: [],
         currentStreak: 1,
         longestStreak: 1,
         color: "var(--chart-2)",
@@ -157,10 +157,7 @@ describe("getTrackerSnapshot", () => {
     ).toEqual([
       {
         id: "activity-1",
-        days: [
-          { dateKey: "2026-12-13", trackedSeconds: 1_800 },
-          { dateKey: "2026-12-14", trackedSeconds: 5_400 },
-        ],
+        days: [],
         currentStreak: 2,
         longestStreak: 2,
       },

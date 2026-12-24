@@ -1,13 +1,17 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+vi.mock("@/app/actions/tracking", () => ({
+  getActivityCalendarDaysAction: vi.fn(),
+}));
 import { ActivityCalendar } from "@/components/tracker/ActivityCalendar";
 
 describe("ActivityCalendar", () => {
   it("renders completed, empty, today, and future dates with accessible status", () => {
     const html = renderToStaticMarkup(
       React.createElement(ActivityCalendar, {
+        activityId: "00000000-0000-4000-8000-000000000001",
         activityName: "Writing",
         days: [{ dateKey: "2026-12-13", trackedSeconds: 3_600 }],
         color: "var(--chart-2)",
@@ -31,6 +35,7 @@ describe("ActivityCalendar", () => {
   it("starts from the server-provided month and disables forward navigation", () => {
     const html = renderToStaticMarkup(
       React.createElement(ActivityCalendar, {
+        activityId: "00000000-0000-4000-8000-000000000001",
         activityName: "Reading",
         days: [],
         color: "var(--chart-2)",

@@ -7,6 +7,7 @@ import {
   createActivity,
   deleteActivity,
   DuplicateActivityNameError,
+  listActivityDaysForMonth,
   updateActivity,
 } from "@/lib/tracking/activities";
 import {
@@ -25,6 +26,33 @@ import {
   validationErrors,
 } from "@/lib/schema/action-result";
 import { requireSession } from "@/lib/auth/session";
+import { addMonthKey, getMonthKey, isDateKey } from "@/lib/tracking/dates";
+
+export async function getActivityCalendarDaysAction(
+  activityId: string,
+  monthKey: string,
+) {
+  await requireSession();
+  const id = activityIdSchema.safeParse(activityId);
+  const monthDateKey = `${monthKey}-01`;
+
+  if (
+    !id.success ||
+    !/^\d{4}-\d{2}$/.test(monthKey) ||
+    !isDateKey(monthDateKey) ||
+    getMonthKey(monthDateKey) !== monthKey
+  ) {
+    return { error: "Invalid calendar month.", days: [] };
+  }
+
+  // Validate the next-month calculation too, including the year boundary.
+  const nextMonth = addMonthKey(monthKey, 1);
+  if (!isDateKey(`${nextMonth}-01`)) {
+    return { error: "Invalid calendar month.", days: [] };
+  }
+
+  return { days: await listActivityDaysForMonth(id.data, monthKey) };
+}
 
 function revalidateTrackingRoutes() {
   revalidatePath("/");
@@ -129,8 +157,14 @@ export async function deleteActivityAction(
 async function runTimerAction(
   formData: FormData,
   operation: (activityId: string) => Promise<unknown>,
+  operationName: "start" | "stop" | "switch",
 ): Promise<ActionResult> {
+  const actionStartedAt = performance.now();
+  const timings: Record<string, number> = {};
+
+  let stageStartedAt = performance.now();
   await requireSession();
+  timings.sessionMs = Math.round(performance.now() - stageStartedAt);
 
   const id = activityIdSchema.safeParse(formData.get("id"));
   if (!id.success) {
@@ -141,8 +175,18 @@ async function runTimerAction(
   }
 
   try {
+    stageStartedAt = performance.now();
     await operation(id.data);
+    timings.databaseMs = Math.round(performance.now() - stageStartedAt);
+
+    stageStartedAt = performance.now();
     revalidateTrackingRoutes();
+    timings.revalidationCallMs = Math.round(performance.now() - stageStartedAt);
+    timings.actionMs = Math.round(performance.now() - actionStartedAt);
+    console.info(
+      "[timer-action-timing]",
+      JSON.stringify({ operation: operationName, ...timings }),
+    );
     return { success: true };
   } catch (error) {
     return actionError(error, "Could not update the timer. Please try again.");
@@ -152,17 +196,17 @@ async function runTimerAction(
 export async function startTimerAction(
   formData: FormData,
 ): Promise<ActionResult> {
-  return runTimerAction(formData, startTimer);
+  return runTimerAction(formData, startTimer, "start");
 }
 
 export async function stopTimerAction(
   formData: FormData,
 ): Promise<ActionResult> {
-  return runTimerAction(formData, stopTimer);
+  return runTimerAction(formData, stopTimer, "stop");
 }
 
 export async function switchTimerAction(
   formData: FormData,
 ): Promise<ActionResult> {
-  return runTimerAction(formData, switchTimer);
+  return runTimerAction(formData, switchTimer, "switch");
 }

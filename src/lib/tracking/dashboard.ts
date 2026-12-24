@@ -100,7 +100,8 @@ export async function getTrackerSnapshot(
         totalSeconds: activity.totalSeconds,
         targetSeconds: activity.targetSeconds,
         timerStartedAt: activity.timerStartedAt?.toISOString() ?? null,
-        days,
+        // Calendar history is fetched on demand, one visible month at a time.
+        days: [],
         currentStreak: streaks.current,
         longestStreak: streaks.longest,
         color: getActivityColor(index),

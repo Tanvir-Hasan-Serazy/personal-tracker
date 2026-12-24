@@ -67,7 +67,7 @@
 
 - [x] 7.1 Update `README.md` with prerequisites, exact compatible Prisma 7 package majors, the project's self-hosted Better Auth setup, Neon pooled/direct URL purposes, required environment variables, local migration commands, testing scripts, timezone behavior, daily attribution, streak definitions, and the no-backfill limitation.
 - [x] 7.2 Add a Vercel + Neon Free deployment guide covering current plan quotas, pooled runtime URL, direct migration URL, Better Auth URL/secret and trusted origin, controlled first-owner setup, and `prisma migrate deploy`; verify commands and variables match the project configuration.
-- [ ] 7.3 Smoke-test the production build against a disposable Neon branch using the pooled runtime URL and direct migration URL; verify sign-in, timer accumulation, daily streak records, calendar navigation, daily-log persistence, logout, and migration deploy.
+- [x] 7.3 Smoke-test the production build against a disposable Neon branch using the pooled runtime URL and direct migration URL; verify sign-in, timer accumulation, daily streak records, calendar navigation, daily-log persistence, logout, and migration deploy.
 
 ## Workflow follow-up
 

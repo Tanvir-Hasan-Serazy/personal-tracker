@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { getActivityCalendarDaysAction } from "@/app/actions/tracking";
 import { getMonthGrid } from "@/lib/tracking/calendar";
 import {
   addMonthKey,
@@ -17,6 +18,7 @@ import { cn } from "@/lib/utils";
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 type ActivityCalendarProps = {
+  activityId: string;
   activityName: string;
   days: ActivityDayEntry[];
   color: string;
@@ -25,6 +27,7 @@ type ActivityCalendarProps = {
 };
 
 export function ActivityCalendar({
+  activityId,
   activityName,
   days,
   color,
@@ -32,9 +35,50 @@ export function ActivityCalendar({
   currentMonthKey,
 }: ActivityCalendarProps) {
   const [monthKey, setMonthKey] = useState(currentMonthKey);
+  const [daysByMonth, setDaysByMonth] = useState<
+    Record<string, ActivityDayEntry[]>
+  >(() => (days.length > 0 ? { [currentMonthKey]: days } : {}));
+  const [loadError, setLoadError] = useState<{
+    monthKey: string;
+    message: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (daysByMonth[monthKey]) return;
+
+    let cancelled = false;
+    void getActivityCalendarDaysAction(activityId, monthKey)
+      .then((result) => {
+        if (cancelled) return;
+        if ("error" in result) {
+          setLoadError({
+            monthKey,
+            message: result.error ?? "Could not load this month.",
+          });
+          return;
+        }
+        setDaysByMonth((current) => ({ ...current, [monthKey]: result.days }));
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoadError({
+            monthKey,
+            message: "Could not load this month. Try again.",
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activityId, daysByMonth, monthKey]);
+
   const grid = getMonthGrid(monthKey);
   const secondsByDate = new Map(
-    days.map((day) => [day.dateKey, day.trackedSeconds]),
+    (daysByMonth[monthKey] ?? []).map((day) => [
+      day.dateKey,
+      day.trackedSeconds,
+    ]),
   );
   const atCurrentMonth = monthKey >= currentMonthKey;
 
@@ -135,6 +179,16 @@ export function ActivityCalendar({
           </div>
         ))}
       </div>
+      {!daysByMonth[monthKey] && !loadError && (
+        <p className="mt-2 text-xs text-muted-foreground" role="status">
+          Loading month…
+        </p>
+      )}
+      {loadError?.monthKey === monthKey && (
+        <p className="mt-2 text-xs text-destructive" role="alert">
+          {loadError.message}
+        </p>
+      )}
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10px] text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">

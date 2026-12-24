@@ -178,6 +178,7 @@ export function ActivityCard({
         {calendarOpen && (
           <div className="mt-4">
             <ActivityCalendar
+              activityId={activity.id}
               key={`${activity.id}-${todayKey}`}
               activityName={activity.name}
               days={activity.days}

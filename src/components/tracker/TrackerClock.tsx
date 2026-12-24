@@ -41,6 +41,10 @@ export function TrackerClock({
     () => runningActivity?.id ?? null,
   );
   const [timerPendingId, setTimerPendingId] = useState<string | null>(null);
+  const [optimisticStopped, setOptimisticStopped] = useState<{
+    id: string;
+    totalSeconds: number;
+  } | null>(null);
   const [timerError, setTimerError] = useState("");
   const [nowMs, setNowMs] = useState(() => new Date(serverNow).getTime());
   const [, startTransition] = useTransition();
@@ -56,8 +60,18 @@ export function TrackerClock({
     return () => window.clearInterval(clock);
   }, [serverNow]);
 
+  const displayActivities = trackedActivities.map((activity) => {
+    if (activity.id !== optimisticStopped?.id || !activity.timerStartedAt) {
+      return activity;
+    }
+    return {
+      ...activity,
+      totalSeconds: optimisticStopped.totalSeconds,
+      timerStartedAt: null,
+    };
+  });
   const selectedActivity =
-    trackedActivities.find((activity) => activity.id === selectedId) ?? null;
+    displayActivities.find((activity) => activity.id === selectedId) ?? null;
   const timerBusy = timerPendingId !== null;
 
   const currentDate = new Date(nowMs);
@@ -85,26 +99,48 @@ export function TrackerClock({
 
     setSelectedId(activityId);
     setTimerPendingId(activityId);
+    if (operation === "stop") {
+      const activity = trackedActivities.find((item) => item.id === activityId);
+      if (activity?.timerStartedAt) {
+        const elapsedSeconds = Math.max(
+          0,
+          Math.floor(
+            (nowMs - new Date(activity.timerStartedAt).getTime()) / 1000,
+          ),
+        );
+        setOptimisticStopped({
+          id: activityId,
+          totalSeconds: activity.totalSeconds + elapsedSeconds,
+        });
+      }
+    }
     setTimerError("");
 
     const formData = new FormData();
     formData.set("id", activityId);
 
     startTransition(async () => {
+      const actionStartedAt = performance.now();
       const result =
         operation === "start"
           ? await startTimerAction(formData)
           : await stopTimerAction(formData);
+      console.info("[timer-action-roundtrip]", {
+        operation,
+        durationMs: Math.round(performance.now() - actionStartedAt),
+      });
 
       setTimerPendingId(null);
 
       if ("error" in result) {
+        setOptimisticStopped(null);
         setTimerError(result.error);
         return;
       }
 
       if (operation === "stop") {
         setSelectedId(null);
+        setOptimisticStopped(null);
       }
     });
   }
@@ -151,6 +187,7 @@ export function TrackerClock({
             serverNow={serverNow}
             timeZone={timeZone}
             pending={timerBusy}
+            pendingOperation={timerPendingId === selectedActivity?.id ? "stop" : null}
             error={timerError}
             onStart={() =>
               selectedActivity && runTimerAction(selectedActivity.id, "start")
@@ -213,7 +250,7 @@ export function TrackerClock({
                   </Link>
                 </div>
               ) : (
-                trackedActivities.map((activity) => {
+                displayActivities.map((activity) => {
                   const isRunning = activity.timerStartedAt !== null;
                   const isSelected = selectedActivity?.id === activity.id;
                   const isPending = timerPendingId === activity.id;
