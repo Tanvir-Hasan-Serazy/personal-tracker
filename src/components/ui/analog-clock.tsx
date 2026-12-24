@@ -377,8 +377,8 @@ export default function AnalogClock({
           return (
             <text
               key={n}
-              x={p.x}
-              y={p.y}
+              x={p.x.toFixed(2)}
+              y={p.y.toFixed(2)}
               textAnchor="middle"
               dominantBaseline="central"
               fontSize="17"

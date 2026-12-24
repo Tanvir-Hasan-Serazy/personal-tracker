@@ -2,13 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
-import {
-  Activity,
-  ArrowRight,
-  Clock3,
-  Play,
-  StopCircle,
-} from "lucide-react";
+import { Activity, ArrowRight, Clock3, Play, StopCircle } from "lucide-react";
 
 import { startTimerAction, stopTimerAction } from "@/app/actions/tracking";
 import { Timer } from "@/components/landing/TimerClock";
@@ -148,9 +142,9 @@ export function TrackerClock({
   return (
     <main
       id="main-content"
-      className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-9"
+      className="mx-auto flex w-full max-w-6xl flex-1 flex-col py-6 sm:px-6 lg:px-8 lg:py-9"
     >
-      <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end px-2 md:px-0">
         <div>
           <p className="mb-1.5 text-sm text-muted-foreground">
             {formatDateKeyLabel(todayKey)}
@@ -179,15 +173,17 @@ export function TrackerClock({
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
-        <div className="space-y-5">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        <div className="min-w-0 flex-1 space-y-5">
           <Timer
             key={`${selectedActivity?.id ?? "none"}:${selectedActivity?.timerStartedAt ?? "idle"}:${selectedActivity?.totalSeconds ?? 0}:${serverNow}`}
             activity={selectedActivity}
             serverNow={serverNow}
             timeZone={timeZone}
             pending={timerBusy}
-            pendingOperation={timerPendingId === selectedActivity?.id ? "stop" : null}
+            pendingOperation={
+              timerPendingId === selectedActivity?.id ? "stop" : null
+            }
             error={timerError}
             onStart={() =>
               selectedActivity && runTimerAction(selectedActivity.id, "start")
@@ -199,7 +195,7 @@ export function TrackerClock({
 
           <section
             aria-labelledby="clock-activities-heading"
-            className="rounded-xl border border-border bg-card"
+            className="rounded-xl border border-border bg-card mx-2 md:mx-0"
           >
             <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-4 sm:px-5">
               <div>
@@ -330,7 +326,10 @@ export function TrackerClock({
                         </Button>
                       </div>
 
-                      <ActivityProgress className="mt-2.5" activity={activity} />
+                      <ActivityProgress
+                        className="mt-2.5"
+                        activity={activity}
+                      />
                     </div>
                   );
                 })
@@ -341,7 +340,7 @@ export function TrackerClock({
 
         <aside
           aria-label="Current time"
-          className="flex flex-col items-center gap-5 lg:w-90"
+          className="flex flex-col items-center gap-5 lg:w-90 mx-2 md:mx-0"
         >
           <section className="w-full rounded-xl border border-border bg-card p-5 text-center">
             <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
