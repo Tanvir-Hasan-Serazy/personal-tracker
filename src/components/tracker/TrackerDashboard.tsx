@@ -9,7 +9,7 @@ import {
   type FormEvent,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
-import { Activity, CalendarDays, Clock3, Plus, X } from "lucide-react";
+import { Activity, CalendarDays, Clock3, Plus, Trash2, X } from "lucide-react";
 
 import {
   createActivityAction,
@@ -22,6 +22,16 @@ import { Timer } from "@/components/landing/TimerClock";
 import { ActivityCard } from "@/components/tracker/ActivityCard";
 import { DailyCheckIn } from "@/components/tracker/DailyCheckIn";
 import { RecentCheckIns } from "@/components/tracker/RecentCheckIns";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { DailyLogEntry } from "@/lib/tracking/daily-logs";
 import type { RecentDailyLogItem } from "@/lib/tracking/dashboard";
 import { formatDateKeyLabel } from "@/lib/tracking/dates";
@@ -78,6 +88,9 @@ export function TrackerDashboard({
   const [activityModal, setActivityModal] = useState<ActivityModal | null>(
     null,
   );
+  const [activityToDelete, setActivityToDelete] =
+    useState<TrackedActivity | null>(null);
+  const [deleteError, setDeleteError] = useState("");
   const [name, setName] = useState("");
   const [hours, setHours] = useState("");
   const [target, setTarget] = useState("");
@@ -258,24 +271,28 @@ export function TrackerDashboard({
     });
   }
 
-  function deleteActivity(activity: TrackedActivity) {
+  function requestDeleteActivity(activity: TrackedActivity) {
     if (timerBusy || activityBusy) return;
 
-    const confirmed = window.confirm(
-      `Delete "${activity.name}"? Its tracked time and streak history will be removed.`,
-    );
-    if (!confirmed) return;
+    setDeleteError("");
+    setActivityToDelete(activity);
+  }
+
+  function confirmDeleteActivity() {
+    const activity = activityToDelete;
+    if (!activity || timerBusy || activityBusy) return;
 
     const formData = new FormData();
     formData.set("id", activity.id);
     setActivityPending("delete");
+    setDeleteError("");
 
     startTransition(async () => {
       const result = await deleteActivityAction(formData);
       setActivityPending(null);
 
       if ("error" in result) {
-        setTimerError(result.error);
+        setDeleteError(result.error);
         return;
       }
 
@@ -286,15 +303,16 @@ export function TrackerDashboard({
       if (openCalendarId === activity.id) {
         setOpenCalendarId(null);
       }
+      setActivityToDelete(null);
     });
   }
 
   return (
     <main
       id="main-content"
-      className="mx-auto grid w-full max-w-7xl gap-5 py-5 sm:gap-6 sm:px-6 sm:py-7 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,25rem)] lg:items-start lg:px-8 lg:py-9"
+      className="mx-auto flex w-full max-w-7xl flex-col gap-5 py-5 sm:gap-6 sm:px-6 sm:py-7 lg:flex-row lg:items-start lg:px-8 lg:py-9"
     >
-      <div className="space-y-5 mx-2">
+      <div className="min-w-0 space-y-5 lg:flex-1">
         <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end px-2">
           <div>
             <p className="mb-1.5 text-sm text-muted-foreground">
@@ -356,7 +374,7 @@ export function TrackerDashboard({
 
         <section
           aria-labelledby="activities-heading"
-          className="rounded-xl border border-border bg-card"
+          className="rounded-xl border border-border bg-card mx-2 md:mx-0"
         >
           <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-4 sm:px-5">
             <div>
@@ -428,7 +446,7 @@ export function TrackerDashboard({
                   onStart={() => runTimerAction(activity.id, "start")}
                   onStop={() => runTimerAction(activity.id, "stop")}
                   onEdit={() => openEditModal(activity)}
-                  onDelete={() => deleteActivity(activity)}
+                  onDelete={() => requestDeleteActivity(activity)}
                 />
               ))
             )}
@@ -436,7 +454,7 @@ export function TrackerDashboard({
         </section>
       </div>
 
-      <div className="flex flex-col gap-6 mx-2 md:mx-0">
+      <div className="mx-2 flex min-w-0 flex-col gap-6 md:mx-0 lg:w-full lg:min-w-[19rem] lg:max-w-[25rem] lg:flex-none">
         <section
           aria-label="Tracker overview"
           className="grid grid-cols-2 divide-x divide-border rounded-xl border border-border bg-card"
@@ -611,6 +629,68 @@ export function TrackerDashboard({
             </form>
           </section>
         </div>
+      )}
+
+      {activityToDelete && (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open && activityPending !== "delete") {
+              setActivityToDelete(null);
+              setDeleteError("");
+            }
+          }}
+        >
+          <DialogContent
+            role="alertdialog"
+            showCloseButton={false}
+            className="sm:max-w-md"
+          >
+            <DialogHeader className="flex-row items-start gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-destructive/10 text-destructive">
+                <Trash2 size={18} aria-hidden="true" />
+              </span>
+              <div className="space-y-1.5">
+                <DialogTitle>
+                  Delete &ldquo;{activityToDelete.name}&rdquo;?
+                </DialogTitle>
+                <DialogDescription>
+                  Its tracked time and streak history will be removed
+                  permanently.
+                </DialogDescription>
+              </div>
+            </DialogHeader>
+            {deleteError && (
+              <p role="alert" className="text-sm text-destructive">
+                {deleteError}
+              </p>
+            )}
+            <DialogFooter className="flex-col sm:flex-row">
+              <DialogClose
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={activityBusy}
+                  />
+                }
+              >
+                Cancel
+              </DialogClose>
+              <Button
+                type="button"
+                variant="destructive"
+                className="bg-destructive text-background hover:bg-destructive/90"
+                disabled={activityBusy}
+                onClick={confirmDeleteActivity}
+              >
+                {activityPending === "delete"
+                  ? "Deleting…"
+                  : "Delete activity"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
     </main>
   );
