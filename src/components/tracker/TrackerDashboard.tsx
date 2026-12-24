@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition, type FormEvent } from "react";
 import {
-  Activity,
-  ArrowUpRight,
-  CalendarDays,
-  Clock3,
-  Plus,
-  X,
-} from "lucide-react";
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
+import { Activity, CalendarDays, Clock3, Plus, X } from "lucide-react";
 
 import {
   createActivityAction,
@@ -26,6 +26,7 @@ import type { DailyLogEntry } from "@/lib/tracking/daily-logs";
 import type { RecentDailyLogItem } from "@/lib/tracking/dashboard";
 import { formatDateKeyLabel } from "@/lib/tracking/dates";
 import type { TrackedActivity } from "@/lib/tracking/types";
+import { formatSecondsAsDuration } from "@/lib/tracking/duration";
 
 type ActivityModal =
   | { mode: "create" }
@@ -84,12 +85,68 @@ export function TrackerDashboard({
   const [activityPending, setActivityPending] = useState<
     "create" | "update" | "delete" | null
   >(null);
+  const activityDialogRef = useRef<HTMLElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const dialogWasOpenRef = useRef(false);
 
   const [, startTransition] = useTransition();
   const selectedActivity =
     trackedActivities.find((activity) => activity.id === selectedId) ?? null;
   const timerBusy = timerPendingId !== null;
   const activityBusy = activityPending !== null;
+  const totalTrackedSeconds = trackedActivities.reduce(
+    (total, activity) => total + activity.totalSeconds,
+    0,
+  );
+  const activeCount = trackedActivities.filter(
+    (activity) => activity.timerStartedAt !== null,
+  ).length;
+
+  useEffect(() => {
+    if (activityModal) {
+      dialogWasOpenRef.current = true;
+      return;
+    }
+
+    if (dialogWasOpenRef.current) {
+      dialogWasOpenRef.current = false;
+      returnFocusRef.current?.focus();
+    }
+  }, [activityModal]);
+
+  function rememberDialogFocus() {
+    returnFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+  }
+
+  function trapDialogFocus(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "Tab") return;
+
+    const dialog = activityDialogRef.current;
+    if (!dialog) return;
+
+    const focusable = Array.from(
+      dialog.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((element) => element.getAttribute("aria-hidden") !== "true");
+    if (focusable.length === 0) {
+      event.preventDefault();
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
 
   function selectActivity(activity: TrackedActivity) {
     setSelectedId(activity.id);
@@ -137,6 +194,7 @@ export function TrackerDashboard({
   }
 
   function openCreateModal() {
+    rememberDialogFocus();
     setActivityModal({ mode: "create" });
     setName("");
     setHours("");
@@ -145,6 +203,7 @@ export function TrackerDashboard({
   }
 
   function openEditModal(activity: TrackedActivity) {
+    rememberDialogFocus();
     setActivityModal({ mode: "edit", activity });
     setName(activity.name);
     setHours(formatSecondsForInput(activity.totalSeconds));
@@ -233,10 +292,10 @@ export function TrackerDashboard({
   return (
     <main
       id="main-content"
-      className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:items-start lg:px-8 lg:py-9"
+      className="mx-auto grid w-full max-w-7xl gap-5 py-5 sm:gap-6 sm:px-6 sm:py-7 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,25rem)] lg:items-start lg:px-8 lg:py-9"
     >
-      <div className="space-y-5">
-        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="space-y-5 mx-2">
+        <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end px-2">
           <div>
             <p className="mb-1.5 text-sm text-muted-foreground">
               {formatDateKeyLabel(todayKey)}
@@ -282,7 +341,7 @@ export function TrackerDashboard({
         {!selectedActivity && trackedActivities.length > 0 && (
           <section
             aria-label="Activity streak calendar"
-            className="rounded-xl border border-dashed border-border bg-card/40 px-5 py-6 text-center"
+            className="rounded-xl border border-dashed border-border bg-card/40 px-5 py-6 text-center mx-2 md:mx-0"
           >
             <CalendarDays
               size={18}
@@ -351,7 +410,7 @@ export function TrackerDashboard({
                 </button>
               </div>
             ) : (
-              trackedActivities.map((activity) => (
+              trackedActivities?.map((activity) => (
                 <ActivityCard
                   key={activity.id}
                   activity={activity}
@@ -377,51 +436,33 @@ export function TrackerDashboard({
         </section>
       </div>
 
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6 mx-2 md:mx-0">
         <section
-          aria-labelledby="summary-heading"
-          className="rounded-xl border border-border bg-card p-5 sm:p-6"
+          aria-label="Tracker overview"
+          className="grid grid-cols-2 divide-x divide-border rounded-xl border border-border bg-card"
         >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-muted-foreground">Time invested</p>
-              <h2 id="summary-heading" className="mt-1 text-lg font-semibold">
-                This week
-              </h2>
-            </div>
-            <CalendarDays
-              size={19}
-              className="text-chart-3"
-              aria-hidden="true"
-            />
+          <div className="min-w-0 px-4 py-4 sm:px-5">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              Tracked total
+            </p>
+            <p className="mt-1 truncate font-mono text-xl font-semibold tabular-nums sm:text-2xl">
+              {formatSecondsAsDuration(totalTrackedSeconds)}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Across {trackedActivities.length}{" "}
+              {trackedActivities.length === 1 ? "activity" : "activities"}
+            </p>
           </div>
-          <div className="mt-7 flex items-end gap-3">
-            <span className="font-mono text-4xl font-semibold tracking-tight">
-              18<span className="text-xl text-muted-foreground">h</span> 42
-              <span className="text-xl text-muted-foreground">m</span>
-            </span>
-            <span className="mb-1 inline-flex items-center gap-1 text-sm text-chart-2">
-              <ArrowUpRight size={15} /> 12%
-            </span>
-          </div>
-          <div
-            className="mt-6 flex h-16 items-end gap-2"
-            aria-label="Daily time invested chart"
-          >
-            {[42, 64, 51, 78, 58, 91, 35].map((height, index) => (
-              <div
-                key={index}
-                className="flex flex-1 flex-col items-center gap-2"
-              >
-                <div
-                  className={`w-full rounded-t-sm ${index === 6 ? "bg-primary" : "bg-chart-3/70"}`}
-                  style={{ height: `${height}%` }}
-                />
-                <span className="text-[10px] text-muted-foreground">
-                  {["M", "T", "W", "T", "F", "S", "S"][index]}
-                </span>
-              </div>
-            ))}
+          <div className="min-w-0 px-4 py-4 sm:px-5">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              Timer status
+            </p>
+            <p className="mt-1 truncate font-mono text-xl font-semibold tabular-nums sm:text-2xl">
+              {activeCount ? "Running" : "Paused"}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {runningActivity ? runningActivity.name : "No active activity"}
+            </p>
           </div>
         </section>
 
@@ -444,6 +485,7 @@ export function TrackerDashboard({
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-0 sm:items-center sm:p-5"
           onKeyDown={(event) => {
             if (event.key === "Escape") closeActivityModal();
+            trapDialogFocus(event);
           }}
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) closeActivityModal();
@@ -453,6 +495,7 @@ export function TrackerDashboard({
             role="dialog"
             aria-modal="true"
             aria-labelledby="activity-dialog-title"
+            ref={activityDialogRef}
             className="w-full max-w-lg rounded-t-xl border border-border bg-card p-5 shadow-2xl sm:rounded-xl sm:p-6"
           >
             <div className="mb-5 flex items-start justify-between gap-4">

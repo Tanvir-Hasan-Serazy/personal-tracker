@@ -59,4 +59,15 @@ describe("signInWithEmail", () => {
     expect(result).toEqual({ error: "invalid_credentials" });
     expect(signInEmail).not.toHaveBeenCalled();
   });
+
+  it("rejects malformed email and oversized credentials before Better Auth", async () => {
+    const formData = new FormData();
+    formData.set("email", "not-an-email");
+    formData.set("password", "x".repeat(129));
+
+    const result = await signInWithEmail(null, formData);
+
+    expect(result).toEqual({ error: "invalid_credentials" });
+    expect(signInEmail).not.toHaveBeenCalled();
+  });
 });

@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition, type FormEvent } from "react";
-import { Check } from "lucide-react";
+import { format, parseISO } from "date-fns";
+import { Popover } from "@base-ui/react/popover";
+import { useRef, useState, useTransition, type FormEvent } from "react";
+import { CalendarDays, Check } from "lucide-react";
 
 import { saveDailyLogAction } from "@/app/actions/daily-log";
+import { Calendar } from "@/components/ui/calendar";
 import { BODY_PARTS, type BodyPartLabel } from "@/lib/schema/daily-log";
 import type { DailyLogEntry } from "@/lib/tracking/daily-logs";
 import { formatDateKeyLabel } from "@/lib/tracking/dates";
@@ -166,6 +169,8 @@ export function DailyCheckIn({
   entry,
 }: DailyCheckInProps) {
   const formKey = `${selectedDateKey}:${entry?.calories ?? "empty"}:${entry?.bodyParts.join(",") ?? ""}`;
+  const dateFormRef = useRef<HTMLFormElement>(null);
+  const dateInputRef = useRef<HTMLInputElement>(null);
 
   return (
     <section
@@ -178,28 +183,57 @@ export function DailyCheckIn({
             Daily check-in
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Log calories and body parts for {formatDateKeyLabel(selectedDateKey)}.
+            Log calories and body parts for{" "}
+            {formatDateKeyLabel(selectedDateKey)}.
           </p>
         </div>
 
         <form
+          ref={dateFormRef}
           key={selectedDateKey}
           method="GET"
           action="/"
           className="flex items-center gap-1.5"
         >
-          <label htmlFor="daily-log-date" className="sr-only">
-            Check-in date
-          </label>
           <input
-            id="daily-log-date"
-            type="date"
+            ref={dateInputRef}
+            type="hidden"
             name="date"
-            max={todayKey}
-            defaultValue={selectedDateKey}
-            onChange={(event) => event.currentTarget.form?.requestSubmit()}
-            className="min-h-9 rounded-md border border-input bg-background px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            value={selectedDateKey}
+            readOnly
           />
+          <Popover.Root>
+            <Popover.Trigger
+              type="button"
+              aria-label={`Choose check-in date, ${formatDateKeyLabel(selectedDateKey)}`}
+              className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-md border border-input bg-background px-2.5 text-xs text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <CalendarDays size={14} aria-hidden="true" />
+              {formatDateKeyLabel(selectedDateKey)}
+            </Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Positioner sideOffset={6} align="end" className="z-50">
+                <Popover.Popup className="rounded-md border border-border bg-popover text-popover-foreground shadow-md outline-none">
+                  <Calendar
+                    mode="single"
+                    selected={parseISO(selectedDateKey)}
+                    disabled={{ after: parseISO(todayKey) }}
+                    onSelect={(date) => {
+                      if (!date) return;
+
+                      const dateForm = dateFormRef.current;
+                      const dateInput = dateInputRef.current;
+                      if (!dateForm || !dateInput) return;
+
+                      dateInput.value = format(date, "yyyy-MM-dd");
+                      dateForm.requestSubmit();
+                    }}
+                    className="rounded-md"
+                  />
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
           <button
             type="submit"
             className="min-h-9 rounded-md border border-border px-2.5 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"

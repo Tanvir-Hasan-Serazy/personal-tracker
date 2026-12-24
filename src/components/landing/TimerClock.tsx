@@ -74,7 +74,10 @@ export function Timer({
     : null;
 
   return (
-    <Card aria-labelledby="focus-heading" className="overflow-hidden">
+    <Card
+      aria-labelledby="focus-heading"
+      className="overflow-hidden mx-2 md:mx-0"
+    >
       <CardHeader className="flex-row items-center justify-between gap-3 border-b border-border py-3.5 sm:px-5 sm:py-4">
         <div className="flex items-center gap-2">
           <p id="focus-heading" className="text-sm text-muted-foreground">

@@ -230,7 +230,10 @@ describe("DailyCheckIn and RecentCheckIns", () => {
 
     expect(checkInHtml).toContain('name="date"');
     expect(checkInHtml).toContain('value="2026-12-12"');
-    expect(checkInHtml).toContain('max="2026-12-14"');
+    expect(checkInHtml).toContain(
+      'aria-label="Choose check-in date, Sat, Dec 12, 2026"',
+    );
+    expect(checkInHtml).toContain(">Today</a>");
     expect(checkInHtml).toContain('value="2150"');
     expect(checkInHtml).toContain("Glutes");
     expect(checkInHtml).toContain("Save check-in");

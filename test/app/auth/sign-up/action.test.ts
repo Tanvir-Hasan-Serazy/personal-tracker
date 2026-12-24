@@ -150,4 +150,17 @@ describe("signUpWithEmail", () => {
     expect(findOwnerClaim).not.toHaveBeenCalled();
     expect(signUpEmail).not.toHaveBeenCalled();
   });
+
+  it("rejects malformed email and overlong fields before claiming the owner slot", async () => {
+    const formData = ownerForm();
+    formData.set("email", "invalid-email");
+    formData.set("name", "x".repeat(101));
+
+    await expect(signUpWithEmail(null, formData)).resolves.toEqual({
+      error: "registration_unavailable",
+    });
+    expect(findOwnerClaim).not.toHaveBeenCalled();
+    expect(claimOwner).not.toHaveBeenCalled();
+    expect(signUpEmail).not.toHaveBeenCalled();
+  });
 });

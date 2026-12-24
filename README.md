@@ -6,29 +6,36 @@ Private activity, time, streak, and daily-log tracking for one owner.
 
 ### Requirements
 
-- Node.js and npm
+- Node.js 20.9 or newer and npm
 - A Neon Postgres database reachable from the local app
 - A Google account with 2-Step Verification and an App Password if password-reset emails are needed
 
 ### Environment
 
-Copy `.env.example` to `.env` and fill in the values:
+Create an untracked `.env` file in the repository root and set:
 
-- `DATABASE_URL`: Neon pooled connection used by the application at runtime.
-- `DATABASE_URL_UNPOOLED`: Neon direct connection used by Prisma migrations.
-- `BETTER_AUTH_URL`: the application origin (`http://localhost:3000` for local development).
-- `BETTER_AUTH_SECRET`: a stable random secret of at least 32 characters. Keep it private and use the same value across instances of the same environment.
-- `GMAIL_USER` and `GMAIL_APP_PASSWORD`: your Gmail address and Google App Password (not your regular password).
-- `AUTH_EMAIL_FROM`: a sender name/address using the same Gmail address as `GMAIL_USER`.
-- `APP_TIMEZONE`: timezone used to attribute activity time and daily records.
+| Variable | Purpose | Local example / rule |
+| --- | --- | --- |
+| `DATABASE_URL` | Pooled Neon Postgres URL used by the runtime Prisma adapter. | Choose the pooled URL; its host contains `-pooler`. |
+| `DATABASE_URL_UNPOOLED` | Direct Postgres URL used by Prisma CLI migrations. | Choose the direct URL; do not use a pooler here. |
+| `BETTER_AUTH_URL` | Canonical origin for Better Auth and trusted-origin checks. | `http://localhost:3000` locally; exact HTTPS origin in production. |
+| `BETTER_AUTH_SECRET` | Better Auth signing/encryption secret. | Generate a unique value of at least 32 characters; never commit it. |
+| `APP_TIMEZONE` | Timezone for date attribution and check-ins. | Use an IANA name such as `America/New_York`; defaults to `UTC`. |
+| `GMAIL_USER` | Gmail account used for reset messages. | Required only when password-reset email is enabled. |
+| `GMAIL_APP_PASSWORD` | Gmail App Password, not the normal account password. | Required only when password-reset email is enabled. |
+| `AUTH_EMAIL_FROM` | Display name/address for reset messages. | Must resolve to the same address as `GMAIL_USER`. |
 
-The app uses self-hosted Better Auth with Neon Postgres. Initial signup is handled by the application and does not require Neon to call a local webhook, so no public tunnel is needed. The local app still needs outbound network access to reach the Neon database. Password-reset email delivery uses Gmail SMTP and requires outbound network access.
+The project currently uses **self-hosted Better Auth** with Neon Postgres. Authentication tables are application-owned and managed by Prisma migrations. Initial owner setup runs through the server action and an atomic owner-claim row; later public signup is blocked. There is no Neon Managed Auth webhook, and local setup does not need a public tunnel. The app needs outbound access to Neon; password-reset mail also needs outbound SMTP access.
 
-For production, set `BETTER_AUTH_URL` to the exact public application origin, use a separate strong `BETTER_AUTH_SECRET`, and configure Gmail credentials for the account that sends reset emails. Better Auth uses secure cookies in production.
+For production, set `BETTER_AUTH_URL` to the exact public app origin and use a separate strong `BETTER_AUTH_SECRET`. Better Auth uses secure, HTTP-only cookies for HTTPS deployments. See [Vercel + Neon deployment](docs/deployment-vercel-neon.md) before deploying.
+
+### Prisma 7 compatibility
+
+Keep `prisma`, `@prisma/client`, and `@prisma/adapter-neon` on the same **7.x major**. This lockfile currently resolves all three to **7.10.1**. Do not independently upgrade one package to Prisma 8; upgrade the CLI, client, and Neon adapter together after checking compatibility.
 
 ### Database
 
-The Better Auth migration is additive and creates only auth tables, indexes, and foreign keys. Review the pending migration state and SQL before applying it:
+The schema and migrations include tracker and Better Auth tables. Before applying migrations to an existing database, inspect its migration history and actual tables:
 
 ```bash
 npx prisma migrate status
@@ -48,23 +55,31 @@ Generate the Prisma client after schema changes:
 npm run db:generate
 ```
 
+For a fresh local database, use `npm run db:migrate` to create and apply a development migration. For an existing or deployment database, use the reviewed migrations with `npm run db:migrate:deploy`; do not reset a database containing tracker data to work around drift.
+
 ### Run and verify
 
 ```bash
 npm install
 npm run db:generate
+npm run db:migrate
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). If no owner exists, create the owner account there. Subsequent public signup attempts are blocked. Sign-in, sign-out, and password recovery are available from the auth pages.
+Open [http://localhost:3000](http://localhost:3000). If no owner exists, create the owner account there. Subsequent public signup attempts are blocked. Sign-in and sign-out are available from the auth pages. Password reset requires the Gmail variables above.
 
-Run checks with:
+Run the application checks with:
 
 ```bash
-npm test
-npm run typecheck
 npm run lint
+npm run typecheck
+npm test
+npx prisma validate
+npx prisma generate
+npm run build
 ```
+
+The Neon concurrency integration test is opt-in. Run it only against a disposable branch by setting `NEON_TEST_DATABASE_URL` and setting `NEON_TEST_CONFIRM_DISPOSABLE_BRANCH` to `I confirm this is a disposable Neon branch`.
 
 ## Time tracking and daily attribution
 

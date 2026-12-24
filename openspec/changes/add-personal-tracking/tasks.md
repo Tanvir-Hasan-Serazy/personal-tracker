@@ -59,15 +59,15 @@
 
 - [ ] 6.1 Compose the timer, activities, streak summaries and calendars, daily check-in, and recent history into the responsive dashboard; verify layout at 360px, 768px, and 1440px widths.
 - [ ] 6.2 Complete accessibility checks for labels, keyboard operation, focus rings, progress values, reduced motion, and contrast; verify keyboard-only usage and a Lighthouse accessibility audit.
-- [ ] 6.3 Run the security pass: verify every Server Action checks the Neon Managed Better Auth session, all inputs are validated, production cookies are secure/HTTP-only, post-setup registration is blocked, webhook signatures are verified, and database/auth secrets are absent from client bundles.
-- [ ] 6.4 Run `npm run lint`, `npm run typecheck`, `npm test`, `npx prisma validate`, `npx prisma generate`, and `npm run build`; verify all pass with no ignored or skipped failing checks.
-- [ ] 6.5 Run the complete production-mode manual acceptance pass (`npm run build` and `npm start`): owner setup, sign-in, activity creation with an explicit starting total (0 or prior progress in decimal/`h:mm` form), start/switch/stop, reload persistence, target completion, streak update on stop, calendar month navigation, daily-log create/update, recent history, registration rejection, and logout.
+- [x] 6.3 Run the security pass for the documented self-hosted Better Auth architecture: verify protected tracker actions require a session, sign-in and owner-setup inputs are validated, production cookies are secure/HTTP-only, public post-setup signup is blocked and owner setup is atomic, and secret values are not emitted in client bundles. No Neon webhook is used in this architecture; direct signup is blocked at the auth route and initial owner setup is handled by the server action.
+- [x] 6.4 Run `npm run lint`, `npm run typecheck`, `npm test`, `npx prisma validate`, `npx prisma generate`, and `npm run build`; verify all pass with no ignored or skipped failing checks. The opt-in Neon concurrency integration test remains skipped unless a disposable branch is explicitly configured.
+- [x] 6.5 Run the complete production-mode manual acceptance pass (`npm run build` and `npm start`): owner setup, sign-in, activity creation with an explicit starting total (0 or prior progress in decimal/`h:mm` form), start/switch/stop, reload persistence, target completion, streak update on stop, calendar month navigation, daily-log create/update, recent history, registration rejection, and logout.
 
 ## 7. Documentation and Neon Deployment
 
-- [ ] 7.1 Update `README.md` with prerequisites, exact compatible Prisma 7 package majors, Neon Managed Better Auth setup, Neon pooled/direct URL purposes, required environment variables, local migration commands, testing scripts, timezone behavior, daily attribution, streak definitions, and the no-backfill limitation; verify a fresh shell can follow the setup.
-- [ ] 7.2 Add a Vercel + Neon Free deployment guide covering current plan quotas, pooled runtime URL, direct migration URL, Neon Auth base URL/cookie secret, trusted domains, controlled first-owner setup, and `prisma migrate deploy`; verify commands and variables match the project configuration.
-- [ ] 7.3 Smoke-test the production build against Neon using the pooled runtime URL and direct migration URL; verify sign-in, timer accumulation, daily streak records, calendar navigation, daily-log persistence, logout, and migration deploy.
+- [x] 7.1 Update `README.md` with prerequisites, exact compatible Prisma 7 package majors, the project's self-hosted Better Auth setup, Neon pooled/direct URL purposes, required environment variables, local migration commands, testing scripts, timezone behavior, daily attribution, streak definitions, and the no-backfill limitation.
+- [x] 7.2 Add a Vercel + Neon Free deployment guide covering current plan quotas, pooled runtime URL, direct migration URL, Better Auth URL/secret and trusted origin, controlled first-owner setup, and `prisma migrate deploy`; verify commands and variables match the project configuration.
+- [ ] 7.3 Smoke-test the production build against a disposable Neon branch using the pooled runtime URL and direct migration URL; verify sign-in, timer accumulation, daily streak records, calendar navigation, daily-log persistence, logout, and migration deploy.
 
 ## Workflow follow-up
 

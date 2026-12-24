@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth/server";
+import { signUpSchema } from "@/lib/schema/auth";
 import {
   claimInitialOwner,
   releaseOwnerClaimIfNoUser,
@@ -16,18 +17,12 @@ export async function signUpWithEmail(
   _prevState: { error: string } | null,
   formData: FormData,
 ) {
-  const name = formData.get("name");
-  const email = formData.get("email");
-  const password = formData.get("password");
-
-  if (
-    typeof name !== "string" ||
-    !name.trim() ||
-    typeof email !== "string" ||
-    !email.trim() ||
-    typeof password !== "string" ||
-    password.length < 8
-  ) {
+  const parsed = signUpSchema.safeParse({
+    name: formData.get("name"),
+    email: formData.get("email"),
+    password: formData.get("password"),
+  });
+  if (!parsed.success) {
     return { error: GENERIC_SETUP_ERROR };
   }
 
@@ -50,11 +45,7 @@ export async function signUpWithEmail(
 
     await auth.api.signUpEmail({
       headers: await headers(),
-      body: {
-        name: name.trim(),
-        email: email.trim(),
-        password,
-      },
+      body: parsed.data,
     });
   } catch {
     if (reservedOwnerSlot) {
